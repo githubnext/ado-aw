@@ -11896,6 +11896,41 @@ fn test_assign_work_item_rejects_non_positive_target_id() {
 }
 
 #[test]
+fn test_assign_work_item_accepts_wildcard_target() {
+    let (success, _, stderr) = compile_inline_source(
+        "assign-work-item-wildcard-target",
+        "---\nname: \"A\"\ndescription: \"d\"\npermissions:\n  write: my-write-sc\nsafe-outputs:\n  assign-work-item:\n    target: \"*\"\n---\n\n## A\n\nDo it.\n",
+    );
+    assert!(success, "wildcard target must compile, got:\n{stderr}");
+}
+
+#[test]
+fn test_create_work_item_rejects_require_temporary_id() {
+    let (success, _, stderr) = compile_inline_source(
+        "create-work-item-require-temp-id",
+        "---\nname: \"A\"\ndescription: \"d\"\npermissions:\n  write: my-write-sc\nsafe-outputs:\n  create-work-item:\n    work-item-type: Task\n    require-temporary-id: true\n---\n\n## A\n\nDo it.\n",
+    );
+    assert!(!success, "require-temporary-id must be rejected");
+    assert!(
+        stderr.contains("require-temporary-id is not supported"),
+        "unexpected stderr: {stderr}"
+    );
+}
+
+#[test]
+fn test_assign_work_item_rejects_empty_blocked_entry() {
+    let (success, _, stderr) = compile_inline_source(
+        "assign-work-item-empty-blocked",
+        "---\nname: \"A\"\ndescription: \"d\"\npermissions:\n  write: my-write-sc\nsafe-outputs:\n  assign-work-item:\n    blocked:\n      - \"  \"\n---\n\n## A\n\nDo it.\n",
+    );
+    assert!(!success, "empty blocked entry must be rejected");
+    assert!(
+        stderr.contains("blocked entries must not be empty"),
+        "unexpected stderr: {stderr}"
+    );
+}
+
+#[test]
 fn test_assign_work_item_rejects_unknown_target_pattern() {
     let (success, _, stderr) = compile_inline_source(
         "assign-work-item-pattern-target",
