@@ -79,6 +79,13 @@ export function parseExecutionLog(ndjson: string): ExecutionRecord[] {
   return records;
 }
 
+/** How a required safe output is described in success and failure messages. */
+function describeExpected(expected: RequiredSafeOutput, buildId: number): string {
+  return expected.contextIncludes === undefined
+    ? expected.name
+    : `${expected.name} (context containing '${expandBuildTag(expected.contextIncludes, buildId)}')`;
+}
+
 /**
  * Return a failure message for every required safe output with no matching
  * executed record, or an empty array when all are satisfied.
@@ -100,8 +107,7 @@ export function missingSafeOutputs(
         EXECUTED_STATUSES.has(record.status) &&
         (context === undefined || record.context.includes(context)),
     );
-    if (found) return [];
-    return [context === undefined ? expected.name : `${expected.name} (context containing '${context}')`];
+    return found ? [] : [describeExpected(expected, buildId)];
   });
 }
 
@@ -110,54 +116,70 @@ function describeRecords(records: readonly ExecutionRecord[]): string {
   return records.map((record) => `${record.name}:${record.status || "?"}`).join(", ");
 }
 
+/** Outcome of one signal check: what passed, or why it failed. */
+type CheckResult = { ok: true; verified: string } | { ok: false; failure: string };
+
 async function verifyRequiredSafeOutputs(
   client: ArtifactFileClient,
   buildId: number,
   required: readonly RequiredSafeOutput[],
-): Promise<string | undefined> {
+): Promise<CheckResult> {
   const log = await client.downloadArtifactFile(
     buildId,
     SAFE_OUTPUTS_ARTIFACT,
     EXECUTED_SAFE_OUTPUTS_FILE,
   );
   if (log === undefined) {
-    return (
-      `build #${buildId} executed no safe outputs: '${SAFE_OUTPUTS_ARTIFACT}' has no ${EXECUTED_SAFE_OUTPUTS_FILE}; ` +
-      `required: ${required.map((entry) => entry.name).join(", ")}`
-    );
+    return {
+      ok: false,
+      failure:
+        `build #${buildId} executed no safe outputs: '${SAFE_OUTPUTS_ARTIFACT}' has no ${EXECUTED_SAFE_OUTPUTS_FILE}; ` +
+        `required: ${required.map((entry) => entry.name).join(", ")}`,
+    };
   }
   const records = parseExecutionLog(log);
   const missing = missingSafeOutputs(required, records, buildId);
-  if (missing.length === 0) return undefined;
-  return (
-    `build #${buildId} did not execute required safe output(s): ${missing.join(", ")}; ` +
-    `executed: ${describeRecords(records)}`
-  );
+  if (missing.length === 0) {
+    return {
+      ok: true,
+      verified: required.map((expected) => describeExpected(expected, buildId)).join(", "),
+    };
+  }
+  return {
+    ok: false,
+    failure:
+      `build #${buildId} did not execute required safe output(s): ${missing.join(", ")}; ` +
+      `executed: ${describeRecords(records)}`,
+  };
 }
 
 async function verifyRequiredTags(
   client: BuildTagClient,
   buildId: number,
   declared: readonly string[],
-): Promise<string | undefined> {
+): Promise<CheckResult> {
   const expected = declared.map((tag) => expandBuildTag(tag, buildId));
   const actual = await client.getBuildTags(buildId, { required: expected });
   const missing = expected.filter((tag) => !actual.includes(tag));
-  if (missing.length === 0) return undefined;
-  return (
-    `build #${buildId} is missing required tag(s): ${missing.join(", ")}; ` +
-    `observed: ${actual.length > 0 ? actual.join(", ") : "<none>"}`
-  );
+  if (missing.length === 0) return { ok: true, verified: expected.join(", ") };
+  return {
+    ok: false,
+    failure:
+      `build #${buildId} is missing required tag(s): ${missing.join(", ")}; ` +
+      `observed: ${actual.length > 0 ? actual.join(", ") : "<none>"}`,
+  };
 }
 
 /**
  * Verify every declared `requiredBuildTags` and `requiredSafeOutputs`
- * assertion against the real child runs.
+ * assertion against the real child runs. Each passing check is logged with
+ * what it verified, so a green run shows the evidence and not just silence.
  */
 export async function verifyCaseSignals(
   client: SignalClient,
   cases: readonly ResolvedCase[],
   results: readonly FixtureBuildResult[],
+  log: (message: string) => void = () => {},
 ): Promise<SignalVerificationOutcome> {
   const byId = new Map(cases.map((entry) => [entry.id, entry]));
   const verified: FixtureBuildResult[] = [];
@@ -177,29 +199,28 @@ export async function verifyCaseSignals(
     }
 
     const failures: string[] = [];
-    if (tags?.length) {
+    const check = async (
+      what: string,
+      kind: string,
+      run: () => Promise<CheckResult>,
+    ): Promise<void> => {
       try {
-        const failure = await verifyRequiredTags(client, buildId, tags);
-        if (failure) failures.push(failure);
+        const outcome = await run();
+        if (outcome.ok) log(`[${result.caseId}] build #${buildId} ${what} verified: ${outcome.verified}`);
+        else failures.push(outcome.failure);
       } catch (error) {
         failures.push(
-          `build #${buildId} tag verification failed: ${
+          `build #${buildId} ${kind} verification failed: ${
             error instanceof Error ? error.message : String(error)
           }`,
         );
       }
+    };
+    if (tags?.length) {
+      await check("build tags", "tag", () => verifyRequiredTags(client, buildId, tags));
     }
     if (safeOutputs?.length) {
-      try {
-        const failure = await verifyRequiredSafeOutputs(client, buildId, safeOutputs);
-        if (failure) failures.push(failure);
-      } catch (error) {
-        failures.push(
-          `build #${buildId} safe-output verification failed: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        );
-      }
+      await check("safe outputs", "safe-output", () => verifyRequiredSafeOutputs(client, buildId, safeOutputs));
     }
     verified.push(
       failures.length === 0

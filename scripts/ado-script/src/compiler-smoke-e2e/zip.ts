@@ -97,7 +97,13 @@ export function readZipEntryByBasename(zip: Buffer, fileName: string): Buffer | 
   let content: Buffer;
   if (entry.method === 0) content = Buffer.from(data);
   else if (entry.method === 8) {
-    content = inflateRawSync(data, { maxOutputLength: Math.max(1, entry.uncompressedSize) });
+    try {
+      content = inflateRawSync(data, { maxOutputLength: Math.max(1, entry.uncompressedSize) });
+    } catch (err) {
+      throw new Error(
+        `zip entry '${entry.name}' could not be inflated: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
   else throw new Error(`zip entry '${entry.name}' uses unsupported compression method ${entry.method}`);
   if (content.length !== entry.uncompressedSize) {

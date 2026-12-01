@@ -272,6 +272,35 @@ describe("verifyCaseSignals requiredSafeOutputs", () => {
     );
     expect(outcome.results[0]?.message).toMatch(/missing required tag\(s\): tag-42; .*did not execute/);
   });
+
+  it("logs what each passing check verified, and nothing for a failing one", async () => {
+    const both: ResolvedCase = {
+      ...NOOP_CASE,
+      assertions: {
+        requiredBuildTags: ["tag-{buildId}"],
+        requiredSafeOutputs: [{ name: "noop", contextIncludes: "build {buildId}" }, { name: "missing-tool" }],
+      },
+    };
+    const lines: string[] = [];
+    const outcome = await verifyCaseSignals(
+      {
+        ...artifactClient([record("noop", "succeeded", "build 42"), record("missing_tool", "warning")].join("\n")),
+        getBuildTags: async () => ["tag-42"],
+      },
+      [both],
+      [noopResult()],
+      (line) => lines.push(line),
+    );
+    expect(outcome.ok).toBe(true);
+    expect(lines).toEqual([
+      "[noop-target] build #42 build tags verified: tag-42",
+      "[noop-target] build #42 safe outputs verified: noop (context containing 'build 42'), missing-tool",
+    ]);
+
+    lines.length = 0;
+    await verifyCaseSignals(artifactClient(""), [NOOP_CASE], [noopResult()], (line) => lines.push(line));
+    expect(lines).toEqual([]);
+  });
 });
 
 describe("verifyCandidateAudit", () => {

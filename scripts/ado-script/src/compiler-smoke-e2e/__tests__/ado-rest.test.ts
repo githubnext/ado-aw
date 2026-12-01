@@ -80,6 +80,39 @@ describe("AdoRest.downloadArtifactFile", () => {
     ).rejects.toThrow(/after 2 attempts: artifact download -> HTTP 503/);
     expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
+
+  it.each([
+    ["a non-zip body", () => Buffer.from("<html>sign in</html>"), /not a zip archive/],
+    [
+      "an ambiguous archive",
+      () =>
+        makeZip([
+          { name: "safe_outputs/a/safe-outputs-executed.ndjson", data: "1" },
+          { name: "safe_outputs/b/safe-outputs-executed.ndjson", data: "2" },
+        ]),
+      /2 entries named 'safe-outputs-executed.ndjson'/,
+    ],
+  ])("fails fast without retrying %s", async (_label, body, message) => {
+    const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+      String(url).startsWith("https://artprod.example/")
+        ? new Response(new Uint8Array(body()), { status: 200 })
+        : jsonResponse(200, artifactJson),
+    );
+    const log = vi.fn();
+    const rest = makeRest(fetchImpl as unknown as typeof fetch, { log });
+    const result = rest.downloadArtifactFile(42, "safe_outputs", "safe-outputs-executed.ndjson", {
+      retries: 3,
+      retryDelayMs: 1,
+    });
+    await expect(result).rejects.toThrow(
+      /could not read 'safe-outputs-executed.ndjson' from artifact 'safe_outputs' on build #42: /,
+    );
+    await expect(result).rejects.toThrow(message);
+    // One artifact lookup plus a single download: a deterministic parse
+    // failure must not consume the retry budget.
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(log).not.toHaveBeenCalledWith(expect.stringContaining("retrying"));
+  });
 });
 
 describe("AdoRest.getArtifact", () => {

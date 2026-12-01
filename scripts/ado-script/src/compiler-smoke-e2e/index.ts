@@ -385,7 +385,7 @@ export async function main(): Promise<number> {
       pollMs: config.pollMs,
       log,
     });
-    const signalOutcome = await verifyCaseSignals(rest, resolved.cases, outcome.results);
+    const signalOutcome = await verifyCaseSignals(rest, resolved.cases, outcome.results, log);
     const auditOutcome =
       config.compilerSource === "candidate"
         ? await verifyCandidateAudit(signalOutcome.results, {
