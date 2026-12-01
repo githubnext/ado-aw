@@ -191,10 +191,18 @@ with no logs.
    identity) and `github.com_githubnext` (GitHub App) created. Their service
    principals are `outlookweb-Test-92998940-…` (app `7d87cc7d-…`) and
    `outlookweb-Test-1577d8d9-…` (app `4ef5b9ab-…`).
-   ⏳ **Add both service principals to the `outlookweb` org** with access to
-   `Test` (needs *Add Users*, i.e. Project Collection Administrator). Until
-   then every ADO REST call made with their tokens returns 401. Then grant the
-   permissions under *Required permissions*.
+   ✅ Both service principals are users of `outlookweb`: `ado-aw-ci-read` in
+   `[Test]\Readers`, `ado-aw-ci-write` in `[Test]\Contributors`.
+   ✅ `ado-aw-ci-write` has explicit Contribute, Force push (needed to delete
+   refs), Create branch and Contribute to pull requests on `ado-aw-mirror`
+   and `agent-definitions`.
+   ⏳ Both must have the **Basic** access level (Organization settings →
+   Users). Group membership alone leaves them with no access, and every call
+   fails `VS800075` (executor e2e build `5073490`).
+   ⏳ `ado-aw-ci-write` needs project-level Build **View builds**, **Edit
+   build quality**, **Queue builds** and **Stop builds**. Granting these needs
+   *Administer build permissions*, which Project Administrators do not have in
+   `outlookweb`.
 8. ✅ **GitHub-backed definitions registered** on `github.com_githubnext`:
    queue target `2882`, ado-script e2e `2883`, executor e2e `2884`, trigger
    e2e `2885`, candidate orchestrator `2886`, released orchestrator `2887`.
