@@ -46,14 +46,15 @@ Safe output configurations are passed to Stage 3 execution and used when process
 Every compiled pipeline verifies, before the agent starts, that the
 `safeoutputs` MCP backend is reachable through MCPG and lists its tools
 (including the always-on `noop`, `missing-data`, `missing-tool`, and
-`report-incomplete`). This `Verify SafeOutputs MCP backend` step is always
-on, is not configurable, and retries for up to 60 seconds. If the backend
-never becomes ready — for example because MCPG refused to launch the
-SafeOutputs container — **the Agent job fails** with the MCPG container logs
-attached. Previously such a run went green with zero safe outputs because the
-agent simply had no safe-output tools. See
+`report-incomplete`). This `Verify SafeOutputs MCP backend` step runs the
+`mcp-probe.js` ado-script bundle, is always on — even for a workflow with no
+configured safe outputs — is not configurable, retries for up to 60 seconds,
+and logs the advertised tools when it passes. If the backend never becomes
+ready — for example because MCPG refused to launch the SafeOutputs
+container — **the Agent job fails**, and a failure-only diagnostics step dumps
+MCPG health and the MCPG container logs. Previously such a run went green
+with zero safe outputs because the agent simply had no safe-output tools. See
 [`docs/mcpg.md`](mcpg.md#pipeline-integration).
-
 ### Threat detection (`threat-detection`)
 
 Threat Detection runs between the Agent and SafeOutputs jobs. Configuration

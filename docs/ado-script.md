@@ -98,6 +98,12 @@ pipeline** as runtime helpers. Today it produces the following shipped bundles:
   never enter the agent, MCP environment, Docker arguments, logs, status
   documents, or artifacts. See
   [`mcp.md`](mcp.md#renewable-azure-workload-identity).
+- `mcp-probe.js` — MCP readiness probe that runs in **every Agent job**
+  right after MCPG starts. In `require` mode it is the always-on, fail-closed
+  SafeOutputs availability check; in `warn` mode it is the `--debug-pipeline`
+  probe of every configured MCP backend. Uses the official MCP TypeScript SDK
+  client. See [What `mcp-probe.js` does](#what-mcp-probejs-does) and
+  [`mcpg.md`](mcpg.md#pipeline-integration).
 
 > **Internal-only.** `ado-script` is not a user-facing front-matter
 > feature. Authors never write an `ado-script:` block in their agent
@@ -380,6 +386,69 @@ re-projected on the step:
 The bundle lazy-imports `azure-devops-node-api` only when it needs to
 call the PR REST endpoints (steps 4 and 7); real PR builds and
 GitHub-typed repos return before any SDK load.
+
+## What `mcp-probe.js` does
+
+`mcp-probe.js` checks that MCP servers behind MCPG are actually serving
+tools. MCPG's `/health` endpoint reports healthy even when the gateway
+refused to launch a backend, and an agent without safe-output tools
+otherwise "succeeds" with zero proposals, so the probe performs the real
+MCP handshake instead. It uses the official MCP TypeScript SDK client
+(`@modelcontextprotocol/sdk`, `StreamableHTTPClientTransport`), which
+handles `initialize` → `notifications/initialized` → `tools/list` (with
+pagination), protocol-version negotiation, the `Mcp-Session-Id` header, and
+both `application/json` and `text/event-stream` responses.
+
+For each server it:
+
+1. Connects to `<gateway>/mcp/<server>` with `Authorization: <MCPG_API_KEY>`.
+2. Requires an `Mcp-Session-Id` on the `initialize` response, a 2xx on every
+   request, at least one tool, and every required tool — matched exactly or
+   behind a gateway prefix (`<prefix>___<tool>`).
+3. Retries a failed attempt every interval until the window closes (never
+   sleeping past it; a zero window means one attempt). Each attempt's failure
+   is logged as `Attempt N: <reason>`.
+4. On success prints `✓ MCP backend '<server>' is ready on attempt N: K
+   tool(s)` followed by one `  - <tool>` line per tool.
+
+Modes:
+
+- **`require`** — the always-on `Verify SafeOutputs MCP backend` step (server
+  `safeoutputs`, the always-on diagnostic tools required, 60 s window, 3 s
+  interval). On failure it emits `##vso[task.logissue type=error]` naming the
+  last reason, sets the same-job `ADO_AW_SAFEOUTPUTS_PROBE_FAILED=true`
+  variable, and exits 1. That variable gates the next step,
+  `Diagnose SafeOutputs MCP backend (on failure)` (condition
+  `and(failed(), eq(variables['ADO_AW_SAFEOUTPUTS_PROBE_FAILED'], 'true'))`),
+  a small bash step that dumps MCPG `/health`, `docker ps -a`, and the MCPG
+  container logs, so the bundle itself needs no Docker access. A
+  configuration error also fails closed.
+- **`warn`** — the `--debug-pipeline` `Verify MCP backends` step. Reads the
+  server list from the agent's MCP config (`/tmp/awf-tools/mcp-config.json`),
+  makes one attempt per server, turns every problem (including a backend that
+  lists zero tools) into a warning, prints MCPG `/health`, and always exits 0.
+
+### Env-var contract
+
+All inputs come from the step's compiler-written `env:` block; nothing is
+passed on argv. Contradictory or malformed input (for example both server
+sources set) is a configuration error, which fails a `require` probe closed.
+
+| Env var | Required | Meaning |
+|---|---|---|
+| `MCPG_API_KEY` | yes | MCPG gateway key, `$(MCP_GATEWAY_API_KEY)`. Sent only as the `Authorization` header; redacted from every line the bundle prints |
+| `MCP_PROBE_MODE` | yes | `require` or `warn` |
+| `MCP_PROBE_GATEWAY_URL` | yes | MCPG base URL (`http://localhost:8080`); http(s) only, no embedded credentials |
+| `MCP_PROBE_SERVERS` | one of | Whitespace-separated server names |
+| `MCP_PROBE_SERVERS_FROM_CONFIG` | one of | MCP client config whose `mcpServers` keys are probed |
+| `MCP_PROBE_REQUIRED_TOOLS` | no | Whitespace-separated tools every server must advertise |
+| `MCP_PROBE_TIMEOUT_SECONDS` | no (60) | Retry window; `0` = single attempt |
+| `MCP_PROBE_INTERVAL_SECONDS` | no (3) | Pause between attempts |
+| `MCP_PROBE_REQUEST_TIMEOUT_SECONDS` | no (30) | Per-request timeout |
+| `MCP_PROBE_FAILURE_VARIABLE` | no | Same-job variable set to `true` when a `require` probe fails |
+
+`Bundle::McpProbe` is `BundleAuth::None`: the probe talks only to the local
+gateway and never sees an ADO token.
 
 ## Bundle env contract
 
@@ -666,13 +735,18 @@ scripts/ado-script/
 │   ├── azure-wif-refresh/       # azure-wif-refresh.js entry point + renewable WIF assertion sidecar
 │   │   ├── index.ts             # main(): rotate a private token file for user-defined stdio MCP servers
 │   │   └── __tests__/           # unit tests for rotation and isolation behaviour
+│   ├── mcp-probe/               # mcp-probe.js entry point + MCP readiness probe (MCP TypeScript SDK client)
+│   │   ├── index.ts             # main(): require (fail-closed SafeOutputs check) / warn (debug probe) modes
+│   │   ├── config.ts            # env contract parsing + validation
+│   │   ├── probe.ts             # one SDK handshake + tools/list attempt; bounded retry loop; tool matching
+│   │   └── __tests__/           # fake Streamable-HTTP MCP server + behavioural tests
 │   ├── trigger-e2e/             # test-only: FACT_META gate-spec table + trigger-evaluation E2E scenarios (not a bundle)
 │   │   ├── gate-spec.ts         # FACT_META mirror of Rust Fact::ALL; drift-guarded by export-fact-catalog + fact-catalog.gen.json
 │   │   ├── fact-catalog.gen.json # generated by `cargo run -- export-fact-catalog`; deep-compared by gate-spec.test.ts
 │   │   └── __tests__/           # gate-spec drift tests and trigger-evaluation scenario tests
 │   ├── executor-e2e/            # test-only: Stage 3 safe-output E2E harness (not a bundle; built to test-bin/executor-e2e.js)
 │   └── compiler-smoke-e2e/      # test-only: lane-based smoke E2E orchestrator (not a bundle; built to test-bin/ by build:compiler-smoke-e2e)
-├── test/                        # End-to-end smoke tests (gate, import, exec-context-pr)
+├── test/                        # End-to-end smoke tests against built bundles (gate, import, exec-context-pr, mcp-probe, …)
 ├── gate.js                      # ncc bundle output (gitignored)
 ├── import.js                    # ncc bundle output (gitignored)
 ├── exec-context-pr.js           # ncc bundle output (gitignored)
@@ -689,7 +763,8 @@ scripts/ado-script/
 ├── github-app-token.js          # ncc bundle output (gitignored)
 ├── prepare-pr-base.js           # ncc bundle output (gitignored)
 ├── ado-proxy.js                 # ncc bundle output (gitignored)
-└── azure-wif-refresh.js         # ncc bundle output (gitignored)
+├── azure-wif-refresh.js         # ncc bundle output (gitignored)
+└── mcp-probe.js                 # ncc bundle output (gitignored)
 ```
 
 The release workflow (`.github/workflows/release.yml`) runs
@@ -700,8 +775,8 @@ captures every bundle, including `gate.js`, `import.js`,
 `exec-context-ci-push.js`, `exec-context-workitem.js`,
 `exec-context-schedule.js`, `exec-context-pr-checks.js`,
 `exec-context-repo.js`, `conclusion.js`, `approval-summary.js`,
-`github-app-token.js`, `prepare-pr-base.js`, `ado-proxy.js`, and
-`azure-wif-refresh.js` — into the
+`github-app-token.js`, `prepare-pr-base.js`, `ado-proxy.js`,
+`azure-wif-refresh.js`, and `mcp-probe.js` — into the
 `ado-script.zip` release asset. Pipelines download that asset at
 runtime by URL pinned to the compiler's `CARGO_PKG_VERSION`, verify
 its SHA-256 against the `checksums.txt` asset, then extract.
@@ -762,12 +837,19 @@ returns three typed `Declarations::setup_steps` entries for the Setup job:
    runs the gate with `GATE_SPEC` and the env-var contract documented
    above.
 
-### Agent job (runtime-import resolver + PR-context precompute)
+### Agent job (bundle delivery + runtime-import resolver + PR-context precompute)
 
-When `inlined-imports: false` (the default) OR the execution-context
-PR contributor activates (`on.pr` configured and not disabled),
-`AdoScriptExtension::declarations()` returns the install + download pair in
-`Declarations::agent_prepare_steps` for the Agent job:
+Every Agent job gets the install + download pair: the always-on,
+fail-closed SafeOutputs probe (`mcp-probe.js`) runs right after MCPG starts,
+so `collect_extensions` sets `AdoScriptExtension::mcp_probe_active`
+unconditionally — even for a workflow with no configured safe outputs and
+`inlined-imports: true`. The other activation reasons (`inlined-imports:
+false`, execution-context contributors, safe-outputs summary, GitHub App
+token, create-pull-request base prep, Azure MCP auth, ado-proxy) still exist
+as fields so each consumer's dependency on the shared download stays explicit.
+`AdoScriptExtension::declarations()` returns the pair in
+`Declarations::agent_prepare_steps`, which the Agent job emits before
+`Start MCP Gateway (MCPG)`:
 
 1. **`UseNode@1`** — same shape as above.
 2. **`curl` download + verify + extract** — same artefact, same
@@ -777,6 +859,17 @@ PR contributor activates (`on.pr` configured and not disabled),
    `/tmp/awf-tools/agent-prompt.md` in place. See
    [`runtime-imports.md`](runtime-imports.md) for marker syntax.
    **Only emitted when `inlined-imports: false`.**
+
+The MCP probe steps (`Verify SafeOutputs MCP backend`, its failure-only
+`Diagnose SafeOutputs MCP backend (on failure)` companion, and the
+`--debug-pipeline` `Verify MCP backends`) are emitted by
+`push_agent_mcp_startup_steps` in `src/compile/agentic_pipeline.rs`, right
+after MCPG starts (and after `Verify trusted topology peers` when ado-proxy is
+enabled), before create-pull-request base preparation and the Copilot run.
+Because the System-phase `UseNode@1` runs before any Runtime-phase
+`runtimes.node` install, a user-pinned Node version is still the one on
+`PATH` when the probe runs; bundles that run after the Runtime phase need
+Node 18 or newer (global `fetch`).
 
 The PR-context precompute step (`node exec-context-pr.js`) is owned
 by `ExecContextExtension` (not `AdoScriptExtension`) and emitted through
@@ -800,12 +893,12 @@ The rows below assume the synthetic-PR resolver is **not** active
 
 | Setup consumer | Agent consumer | Setup-job steps | Agent-job extra steps |
 |---|---|---|---|
-| no gate    | none                                   | (none)                              | (none)                              |
-| no gate    | `inlined-imports: false` only          | (no Setup job)                      | install + download + resolver       |
-| no gate    | execution-context contributor(s) only | (no Setup job)                      | install + download + exec-context bundle(s) |
-| no gate    | resolver + execution-context          | (no Setup job)                      | install + download + resolver + exec-context bundle(s) |
-| gate       | none                                   | install + download + gate           | (none)                              |
-| gate       | any combination of resolver / exec-context | install + download + gate       | install + download + (resolver?) + (exec-context bundle(s)?) |
+| no gate    | none                                   | (no Setup job)                      | install + download + probe          |
+| no gate    | `inlined-imports: false` only          | (no Setup job)                      | install + download + resolver + probe |
+| no gate    | execution-context contributor(s) only | (no Setup job)                      | install + download + exec-context bundle(s) + probe |
+| no gate    | resolver + execution-context          | (no Setup job)                      | install + download + resolver + exec-context bundle(s) + probe |
+| gate       | none                                   | install + download + gate           | install + download + probe          |
+| gate       | any combination of resolver / exec-context | install + download + gate       | install + download + (resolver?) + (exec-context bundle(s)?) + probe |
 
 When the synthetic-PR resolver **is** active
 (`pr_trigger_for_synth = Some(_)`, i.e. `synthetic_pr_active()` is
@@ -824,7 +917,8 @@ checks **or** `synthetic_pr_active()` being true. The "Agent consumer"
 columns are gated on `inlined-imports: false` (resolver) and the PR
 contributor's activation predicate (exec-context-pr; see
 `pr_contributor_will_activate` in
-`src/compile/extensions/exec_context/mod.rs`).
+`src/compile/extensions/exec_context/mod.rs`). The Agent-job install +
+download and the `mcp-probe.js` probe are always present.
 
 The IR-to-bash codegen that produces the gate step is
 `compile_gate_step_external` in `src/compile/filter_ir.rs`.
@@ -901,7 +995,10 @@ Each bundled artifact must stay **under 5 MB**. The entry-point
 chunk for `gate.js` is ~78 KB; the lazy-imported
 `azure-devops-node-api` SDK lives in a separate ~2.7 MB chunk loaded
 only when an ADO REST call is needed. Pipelines that bypass or rely
-only on pipeline-variable facts never load the SDK.
+only on pipeline-variable facts never load the SDK. `mcp-probe.js` is
+~950 KB because it inlines the MCP TypeScript SDK client (and its `zod` /
+`ajv` schema validation); only the client modules are bundled, not the
+SDK's server-side dependencies.
 
 If a future bundle blows the budget:
 

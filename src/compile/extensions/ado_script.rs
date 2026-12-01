@@ -8,6 +8,10 @@
 //!   `filters:` lowers to non-empty checks.
 //! - **Runtime-import resolver (`import.js`)** — runs in the **Agent
 //!   job** when `inlined-imports: false`.
+//! - **Agent-job bundle delivery** — `UseNode@1` + `ado-script.zip`
+//!   download in every Agent job, before MCPG starts, because the
+//!   always-on, fail-closed SafeOutputs probe (`mcp-probe.js`) runs
+//!   right after MCPG. Other Agent-job bundles reuse that download.
 //!
 //! ## Why per-job emission
 //!
@@ -302,6 +306,11 @@ pub(crate) const PREPARE_PR_BASE_PATH: &str = "/tmp/ado-aw-scripts/ado-script/pr
 /// Path to the renewable Azure workload-identity assertion sidecar bundle.
 pub(crate) const AZURE_WIF_REFRESH_PATH: &str =
     "/tmp/ado-aw-scripts/ado-script/azure-wif-refresh.js";
+/// Path to the MCP readiness-probe bundle inside the unpacked
+/// `ado-script.zip`. Runs in the Agent job right after MCPG starts: in
+/// `require` mode as the always-on, fail-closed SafeOutputs check, and in
+/// `warn` mode as the `--debug-pipeline` probe of every backend.
+pub(crate) const MCP_PROBE_PATH: &str = "/tmp/ado-aw-scripts/ado-script/mcp-probe.js";
 const RELEASE_BASE_URL: &str = "https://github.com/githubnext/ado-aw/releases/download";
 
 /// Single always-on extension that owns all `ado-script` bundle wiring.
@@ -391,6 +400,14 @@ pub struct AdoScriptExtension {
     /// `ado-proxy.js`, which the start step both mounts into the container and
     /// runs on the host to resolve package feeds.
     pub ado_proxy_active: bool,
+    /// Whether the Agent job runs the `mcp-probe` bundle after starting MCPG.
+    /// The fail-closed SafeOutputs readiness check runs in every Agent job
+    /// (MCPG always launches the always-on SafeOutputs backend), so
+    /// `collect_extensions` sets this unconditionally. It is a field rather
+    /// than an unconditional download so the reason the bundle is fetched
+    /// stays explicit next to the other consumers. The consuming steps are
+    /// emitted by `build_agent_job`, mirroring `prepare_pr_base_active`.
+    pub mcp_probe_active: bool,
     /// PR trigger config required to build `PR_SYNTH_SPEC`. `Some(_)`
     /// is the single source of truth for "synthetic-from-ci path is
     /// active for this agent" — `is_some()` replaces what used to be a
@@ -1177,6 +1194,7 @@ impl CompilerExtension for AdoScriptExtension {
             || self.prepare_pr_base_active
             || self.azure_mcp_auth_active
             || self.ado_proxy_active
+            || self.mcp_probe_active
         {
             agent_prepare_steps
                 .extend(install_and_download_steps_typed(self.supply_chain.as_ref()));
@@ -1386,6 +1404,7 @@ mod tests {
             prepare_pr_base_active: false,
             azure_mcp_auth_active: false,
             ado_proxy_active: false,
+            mcp_probe_active: false,
             pr_trigger_for_synth: None,
             supply_chain: None,
         }
@@ -1467,6 +1486,7 @@ mod tests {
             prepare_pr_base_active: false,
             azure_mcp_auth_active: false,
             ado_proxy_active: false,
+            mcp_probe_active: false,
             pr_trigger_for_synth: Some(PrTriggerConfig {
                 branches: Some(BranchFilter {
                     include: vec!["main".into()],
@@ -1528,6 +1548,7 @@ mod tests {
             prepare_pr_base_active: false,
             azure_mcp_auth_active: false,
             ado_proxy_active: false,
+            mcp_probe_active: false,
             pr_trigger_for_synth: Some(PrTriggerConfig {
                 branches: Some(BranchFilter {
                     include: vec!["main".into()],
@@ -2290,6 +2311,7 @@ mod tests {
             prepare_pr_base_active: false,
             azure_mcp_auth_active: false,
             ado_proxy_active: false,
+            mcp_probe_active: false,
             pr_trigger_for_synth: Some(PrTriggerConfig {
                 branches: Some(BranchFilter {
                     include: vec!["main".into()],
@@ -2841,6 +2863,7 @@ mod tests {
             prepare_pr_base_active: false,
             azure_mcp_auth_active: false,
             ado_proxy_active: false,
+            mcp_probe_active: false,
             pr_trigger_for_synth: Some(PrTriggerConfig {
                 branches: Some(BranchFilter {
                     include: vec!["main".into()],

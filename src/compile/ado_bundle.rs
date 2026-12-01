@@ -78,6 +78,12 @@ pub enum Bundle {
     /// process table, the container's `Env`, nor any file can expose it. See
     /// `scripts/ado-script/src/ado-proxy/ca.ts`.
     AdoProxy,
+    /// MCP readiness probe (`mcp-probe.js`). Runs in the Agent job right after
+    /// MCPG starts to fail closed when the SafeOutputs backend is not serving
+    /// its tools (and, under `--debug-pipeline`, to warn about every other
+    /// backend). It talks only to the local gateway with the MCPG API key, so it
+    /// needs no ADO bearer.
+    McpProbe,
 }
 
 /// The auth contract a bundle requires from the step that invokes it.
@@ -159,6 +165,7 @@ impl Bundle {
         Bundle::PreparePrBase,
         Bundle::AzureWifRefresh,
         Bundle::AdoProxy,
+        Bundle::McpProbe,
     ];
 
     /// The bundle's unpacked on-disk path inside the runtime VM. The Conclusion
@@ -187,6 +194,7 @@ impl Bundle {
             Bundle::PreparePrBase => paths::PREPARE_PR_BASE_PATH,
             Bundle::AzureWifRefresh => paths::AZURE_WIF_REFRESH_PATH,
             Bundle::AdoProxy => paths::ADO_PROXY_PATH,
+            Bundle::McpProbe => paths::MCP_PROBE_PATH,
         }
     }
 
@@ -219,7 +227,9 @@ impl Bundle {
             // Receives its ADO bearer inside the stdin material document, not
             // from the environment — deliberately, so the credential is not
             // visible in the container's `Env` or the process table.
-            | Bundle::AdoProxy => BundleAuth::None,
+            | Bundle::AdoProxy
+            // Authenticates to the local MCP gateway with the MCPG API key.
+            | Bundle::McpProbe => BundleAuth::None,
         }
     }
 }

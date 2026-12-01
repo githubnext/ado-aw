@@ -5743,26 +5743,56 @@ fn test_debug_pipeline_includes_debug_env() {
     );
 }
 
-/// Test that --debug-pipeline includes the MCP backend probe step
+/// Test that --debug-pipeline includes the warn-only probe of every MCP
+/// backend, run from the `mcp-probe` bundle after the fail-closed SafeOutputs
+/// probe.
 #[test]
 fn test_debug_pipeline_includes_probe_step() {
     let compiled = compile_fixture_with_flags("minimal-agent.md", &["--debug-pipeline"]);
+    let steps = agent_job_steps(&compiled, "minimal-agent.md (debug-pipeline)");
+    let label = "debug-pipeline";
+    let debug_at = position_of(&steps, label, "debug probe", named("Verify MCP backends"));
+    let diagnose_at = position_of(
+        &steps,
+        label,
+        "diagnostics",
+        named(SAFEOUTPUTS_DIAGNOSE_STEP),
+    );
+    let run_at = position_of(
+        &steps,
+        label,
+        "Copilot run",
+        named("Run copilot (AWF network isolated)"),
+    );
+    assert!(diagnose_at < debug_at && debug_at < run_at);
 
+    let debug = &steps[debug_at];
     assert!(
-        compiled.contains("Verify MCP backends"),
-        "Pipeline compiled with --debug-pipeline should contain probe step displayName"
+        debug
+            .get("bash")
+            .and_then(serde_yaml::Value::as_str)
+            .is_some_and(|b| b.contains("node \"$MCP_PROBE_PATH\"")),
+        "the debug probe must run the mcp-probe bundle"
     );
+    let env = step_env(debug);
+    for (key, value) in [
+        ("MCP_PROBE_MODE", "warn"),
+        (
+            "MCP_PROBE_SERVERS_FROM_CONFIG",
+            "/tmp/awf-tools/mcp-config.json",
+        ),
+        ("MCP_PROBE_TIMEOUT_SECONDS", "0"),
+        ("MCPG_API_KEY", "$(MCP_GATEWAY_API_KEY)"),
+    ] {
+        assert_eq!(
+            env.get(key).map(String::as_str),
+            Some(value),
+            "debug probe env {key}"
+        );
+    }
     assert!(
-        compiled.contains("tools/list"),
-        "Pipeline compiled with --debug-pipeline should contain tools/list probe"
-    );
-    assert!(
-        compiled.contains("initialize"),
-        "Pipeline compiled with --debug-pipeline should contain initialize handshake"
-    );
-    assert!(
-        compiled.contains("MCPG_API_KEY: $(MCP_GATEWAY_API_KEY)"),
-        "Pipeline compiled with --debug-pipeline should map MCPG_API_KEY env"
+        !env.contains_key("MCP_PROBE_FAILURE_VARIABLE") && !env.contains_key("MCP_PROBE_SERVERS"),
+        "the debug probe must stay warn-only and probe every configured backend"
     );
 }
 
@@ -5781,71 +5811,240 @@ fn test_default_excludes_debug_diagnostics() {
     );
 }
 
+/// Find the step list (at any depth — standalone, 1ES, job and stage targets
+/// nest the Agent job differently) that contains the step `display_name`.
+fn find_steps_containing(
+    value: &serde_yaml::Value,
+    display_name: &str,
+) -> Option<Vec<serde_yaml::Value>> {
+    use serde_yaml::Value;
+    match value {
+        Value::Sequence(items) => {
+            if items
+                .iter()
+                .any(|item| step_display_name(item) == Some(display_name))
+            {
+                return Some(items.clone());
+            }
+            items
+                .iter()
+                .find_map(|item| find_steps_containing(item, display_name))
+        }
+        Value::Mapping(map) => map
+            .values()
+            .find_map(|v| find_steps_containing(v, display_name)),
+        _ => None,
+    }
+}
+
+fn step_display_name(step: &serde_yaml::Value) -> Option<&str> {
+    step.get("displayName").and_then(serde_yaml::Value::as_str)
+}
+
+/// The Agent job's steps: the list that starts MCPG.
+fn agent_job_steps(compiled: &str, label: &str) -> Vec<serde_yaml::Value> {
+    let doc: serde_yaml::Value = serde_yaml::from_str(compiled)
+        .unwrap_or_else(|e| panic!("{label}: compiled output is not valid YAML: {e}"));
+    find_steps_containing(&doc, "Start MCP Gateway (MCPG)")
+        .unwrap_or_else(|| panic!("{label}: no step list starts MCPG"))
+}
+
+fn position_of(
+    steps: &[serde_yaml::Value],
+    label: &str,
+    what: &str,
+    pred: impl Fn(&serde_yaml::Value) -> bool,
+) -> usize {
+    steps
+        .iter()
+        .position(pred)
+        .unwrap_or_else(|| panic!("{label}: Agent job has no {what} step"))
+}
+
+fn named(name: &'static str) -> impl Fn(&serde_yaml::Value) -> bool {
+    move |step| step_display_name(step) == Some(name)
+}
+
+fn step_env(step: &serde_yaml::Value) -> std::collections::BTreeMap<String, String> {
+    step.get("env")
+        .and_then(serde_yaml::Value::as_mapping)
+        .map(|env| {
+            env.iter()
+                .map(|(k, v)| {
+                    (
+                        k.as_str().unwrap_or_default().to_string(),
+                        v.as_str().unwrap_or_default().to_string(),
+                    )
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+const SAFEOUTPUTS_PROBE_STEP: &str = "Verify SafeOutputs MCP backend";
+const SAFEOUTPUTS_DIAGNOSE_STEP: &str = "Diagnose SafeOutputs MCP backend (on failure)";
+
+/// Assert the Agent job installs Node and unpacks `ado-script.zip` before MCPG
+/// starts, then runs the bundle-based SafeOutputs probe (and its failure-only
+/// diagnostics) immediately after MCPG — or after the topology-peer check
+/// when ado-proxy is enabled — and before PR-base preparation and the agent.
+fn assert_safeoutputs_probe_wiring(compiled: &str, label: &str) {
+    assert_eq!(
+        compiled
+            .matches(&format!("displayName: {SAFEOUTPUTS_PROBE_STEP}"))
+            .count(),
+        1,
+        "{label}: the SafeOutputs probe must be emitted exactly once (Agent job only)"
+    );
+    let steps = agent_job_steps(compiled, label);
+    let node_at = position_of(&steps, label, "UseNode@1", |s| {
+        s.get("task").and_then(serde_yaml::Value::as_str) == Some("UseNode@1")
+    });
+    let unpack_at = position_of(&steps, label, "ado-script unpack", |s| {
+        step_display_name(s).is_some_and(|n| n.contains("ado-aw scripts"))
+            && s.get("bash")
+                .and_then(serde_yaml::Value::as_str)
+                .is_some_and(|b| b.contains("unzip -o /tmp/ado-aw-scripts/ado-script.zip"))
+    });
+    let mcpg_at = position_of(
+        &steps,
+        label,
+        "MCPG start",
+        named("Start MCP Gateway (MCPG)"),
+    );
+    let probe_at = position_of(
+        &steps,
+        label,
+        "SafeOutputs probe",
+        named(SAFEOUTPUTS_PROBE_STEP),
+    );
+    let diagnose_at = position_of(
+        &steps,
+        label,
+        "diagnostics",
+        named(SAFEOUTPUTS_DIAGNOSE_STEP),
+    );
+    let run_at = position_of(
+        &steps,
+        label,
+        "Copilot run",
+        named("Run copilot (AWF network isolated)"),
+    );
+    let after_mcpg = steps
+        .iter()
+        .position(named("Verify trusted topology peers"))
+        .unwrap_or(mcpg_at);
+
+    assert!(
+        node_at < unpack_at,
+        "{label}: Node must be installed before the bundle is unpacked"
+    );
+    assert!(
+        unpack_at < mcpg_at,
+        "{label}: the bundle must be unpacked before MCPG starts"
+    );
+    assert_eq!(
+        probe_at,
+        after_mcpg + 1,
+        "{label}: the probe must run right after MCPG (and the topology-peer check)"
+    );
+    assert_eq!(
+        diagnose_at,
+        probe_at + 1,
+        "{label}: diagnostics must follow the probe"
+    );
+    assert!(
+        diagnose_at < run_at,
+        "{label}: the probe must run before the agent"
+    );
+    if let Some(prepare_at) = steps.iter().position(|s| {
+        step_display_name(s).is_some_and(|n| n.starts_with("Prepare create-pull-request"))
+    }) {
+        assert!(
+            probe_at < prepare_at,
+            "{label}: the probe must run before PR-base prep"
+        );
+    }
+
+    let probe = &steps[probe_at];
+    let script = probe
+        .get("bash")
+        .and_then(serde_yaml::Value::as_str)
+        .unwrap_or_else(|| panic!("{label}: the probe must be a bash step"));
+    assert!(
+        script.contains("MCP_PROBE_PATH='/tmp/ado-aw-scripts/ado-script/mcp-probe.js'")
+            && script.contains("node \"$MCP_PROBE_PATH\""),
+        "{label}: the probe must run the mcp-probe bundle, got:\n{script}"
+    );
+    assert!(
+        !script.contains("MCP_GATEWAY_API_KEY") && !script.contains("curl"),
+        "{label}: the probe body must not carry the key or hand-rolled HTTP"
+    );
+    let expected: std::collections::BTreeMap<String, String> = [
+        ("MCPG_API_KEY", "$(MCP_GATEWAY_API_KEY)"),
+        ("MCP_PROBE_MODE", "require"),
+        ("MCP_PROBE_GATEWAY_URL", "http://localhost:8080"),
+        ("MCP_PROBE_SERVERS", "safeoutputs"),
+        (
+            "MCP_PROBE_REQUIRED_TOOLS",
+            "noop missing-data missing-tool report-incomplete",
+        ),
+        ("MCP_PROBE_TIMEOUT_SECONDS", "60"),
+        ("MCP_PROBE_INTERVAL_SECONDS", "3"),
+        ("MCP_PROBE_REQUEST_TIMEOUT_SECONDS", "30"),
+        (
+            "MCP_PROBE_FAILURE_VARIABLE",
+            "ADO_AW_SAFEOUTPUTS_PROBE_FAILED",
+        ),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v.to_string()))
+    .collect();
+    assert_eq!(
+        step_env(probe),
+        expected,
+        "{label}: the probe env contract (the key only via env, no ADO token)"
+    );
+    assert_eq!(
+        steps[diagnose_at]
+            .get("condition")
+            .and_then(serde_yaml::Value::as_str),
+        Some("and(failed(), eq(variables['ADO_AW_SAFEOUTPUTS_PROBE_FAILED'], 'true'))"),
+        "{label}: diagnostics must run only when the probe failed"
+    );
+}
+
 /// The SafeOutputs readiness check is always on (not only under
-/// `--debug-pipeline`) and fails closed: it must sit after MCPG starts (and,
-/// with ado-proxy, after the topology-peer check) and before the agent runs,
-/// on every target.
+/// `--debug-pipeline`) and fails closed, on every target, with and without
+/// ado-proxy, and with every `supply-chain:` source for the bundle.
 #[test]
-fn safeoutputs_backend_check_is_always_on_and_runs_before_the_agent() {
+fn safeoutputs_probe_is_always_on_and_runs_before_the_agent() {
     for fixture in [
         "minimal-agent.md",
         "1es-test-agent.md",
         "job-agent.md",
         "stage-agent.md",
         "ado-proxy-read-only-agent.md",
+        "supply-chain-agent.md",
+        "pipeline-artifact-agent.md",
     ] {
-        let compiled = compile_fixture(fixture);
-        let check = "displayName: Verify SafeOutputs MCP backend";
-        assert_eq!(
-            compiled.matches(check).count(),
-            1,
-            "{fixture}: the SafeOutputs check must be emitted exactly once (Agent job only)"
-        );
-        let position = |needle: &str| {
-            compiled
-                .find(needle)
-                .unwrap_or_else(|| panic!("{fixture}: missing {needle}"))
-        };
-        let check_at = position(check);
-        assert!(
-            position("displayName: Start MCP Gateway (MCPG)") < check_at,
-            "{fixture}: the SafeOutputs check must run after MCPG starts"
-        );
-        assert!(
-            check_at < position("displayName: Run copilot (AWF network isolated)"),
-            "{fixture}: the SafeOutputs check must run before the agent"
-        );
-        if let Some(peers) = compiled.find("displayName: Verify trusted topology peers") {
-            assert!(
-                peers < check_at,
-                "{fixture}: the SafeOutputs check must follow the topology-peer check"
-            );
-        }
-        // The step spans from its `bash:` body (emitted before
-        // `displayName`) to the next list item (the following step).
-        let start = compiled[..check_at]
-            .rfind("bash: ")
-            .expect("SafeOutputs check must be a bash step");
-        let tail = &compiled[check_at..];
-        let end = tail
-            .lines()
-            .skip(1)
-            .find(|line| line.trim_start().starts_with("- "))
-            .and_then(|line| tail.find(line))
-            .map_or(compiled.len(), |offset| check_at + offset);
-        let step = &compiled[start..end];
-        for required in [
-            "SAFEOUTPUTS_SERVER='safeoutputs'",
-            "EXPECTED_TOOLS='noop missing-data missing-tool report-incomplete'",
-            "MCPG_API_KEY: $(MCP_GATEWAY_API_KEY)",
-            "exit 1",
-        ] {
-            assert!(
-                step.contains(required),
-                "{fixture}: SafeOutputs check is missing {required}"
-            );
-        }
+        assert_safeoutputs_probe_wiring(&compile_fixture(fixture), fixture);
     }
+}
+
+/// The probe needs the bundle even when nothing else in the Agent job does:
+/// no configured safe outputs, imports inlined, no execution context.
+#[test]
+fn safeoutputs_probe_downloads_the_bundle_without_any_other_consumer() {
+    let compiled = compile_inline_agent(
+        "no-safe-outputs-probe",
+        "---\nname: No Safe Outputs\ndescription: probe-only bundle consumer\ninlined-imports: true\n---\n\n## Body\n\nDo nothing.\n",
+    );
+    assert!(
+        !compiled.contains("approval-summary.js") && !compiled.contains("import.js"),
+        "fixture must have no other Agent-job bundle consumer"
+    );
+    assert_safeoutputs_probe_wiring(&compiled, "no-safe-outputs");
 }
 
 /// Test that --debug-pipeline produces valid YAML and includes debug diagnostics
@@ -6026,11 +6225,13 @@ fn extract_job_block<'a>(yaml: &'a str, name: &str) -> Option<&'a str> {
     Some(&yaml[start..end])
 }
 
-/// Per-job download placement: gate-only pipeline must put the download in
-/// Setup and NOT in Agent. ADO jobs run on isolated VMs, so the gate's
-/// install/download has to land in the same job as the gate step.
+/// Per-job download placement: a gate-only pipeline puts a download in Setup
+/// for the gate. ADO jobs run on isolated VMs, so the gate's install/download
+/// has to land in the same job as the gate step. The Agent job downloads the
+/// bundle independently, for the always-on SafeOutputs probe only (no
+/// runtime-import resolver).
 #[test]
-fn test_gate_only_pipeline_downloads_bundle_in_setup_job_not_agent() {
+fn test_gate_only_pipeline_downloads_bundle_in_setup_job_and_agent_for_the_probe() {
     let yaml = compile_fixture("dedupe_gate_only.md");
     let setup = extract_job_block(&yaml, "Setup").expect("Setup job should exist");
     let agent = extract_job_block(&yaml, "Agent").expect("Agent job should exist");
@@ -6039,10 +6240,14 @@ fn test_gate_only_pipeline_downloads_bundle_in_setup_job_not_agent() {
         "Setup job is missing the script bundle download (gate consumer lives here)"
     );
     assert!(
-        !agent.contains("Download ado-aw scripts"),
-        "Agent job should NOT have the script bundle download (gate-only, no runtime imports). \
-         Agent block contents: {}",
+        agent.contains("Download ado-aw scripts")
+            && agent.contains("displayName: Verify SafeOutputs MCP backend"),
+        "Agent job must download the bundle for the SafeOutputs probe. Agent block contents: {}",
         agent
+    );
+    assert!(
+        !agent.contains("Resolve runtime imports"),
+        "gate-only fixture inlines imports; the Agent job must not run the resolver"
     );
 }
 
@@ -6091,18 +6296,29 @@ fn test_both_features_active_downloads_bundle_in_both_jobs() {
 }
 
 /// Per-job download placement: with neither gate nor runtime imports active,
-/// no Node install or script-bundle download should appear anywhere.
+/// no Setup job downloads the bundle; the only Node install and download are
+/// the Agent job's, which the always-on SafeOutputs probe needs.
 #[test]
-fn test_neither_feature_active_emits_no_node_or_download_anywhere() {
+fn test_neither_feature_active_downloads_only_for_the_agent_probe() {
     let yaml = compile_fixture("dedupe_neither.md");
-    assert!(
-        !yaml.contains("UseNode@1"),
-        "No UseNode@1 expected when neither gate nor runtime imports are active"
+    let agent = extract_job_block(&yaml, "Agent").expect("Agent job should exist");
+    assert_eq!(
+        yaml.matches("UseNode@1").count(),
+        1,
+        "exactly one UseNode@1 (Agent job, for the SafeOutputs probe) expected"
     );
-    assert!(
-        !yaml.contains("Download ado-aw scripts"),
-        "No script bundle download expected when neither gate nor runtime imports are active"
+    assert_eq!(
+        yaml.matches("Download ado-aw scripts").count(),
+        1,
+        "exactly one script bundle download (Agent job) expected"
     );
+    assert!(agent.contains("UseNode@1") && agent.contains("Download ado-aw scripts"));
+    assert!(
+        extract_job_block(&yaml, "Setup")
+            .is_none_or(|setup| !setup.contains("Download ado-aw scripts")),
+        "no Setup-job download expected without a gate"
+    );
+    assert!(!yaml.contains("Resolve runtime imports"));
 }
 
 /// Per-job download placement: when the gate is inactive AND runtime imports
