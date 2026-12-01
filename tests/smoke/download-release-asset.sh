@@ -22,6 +22,14 @@ download_release_asset() {
   meta=$(curl -fL --no-progress-meter --retry 3 --retry-delay 5 --retry-all-errors \
     -D "$headers" -o "$dest" -w '%{http_code} %{remote_ip}' "$url") || rc=$?
   if [ "$rc" -eq 0 ]; then
+    # A retry recovered: still log who answered the failed attempt(s).
+    if awk '/^HTTP\// && $2 >= 400 { found = 1 } END { exit !found }' "$headers"; then
+      {
+        echo "##[warning]Download recovered after retrying an HTTP error: ${url%%\?*}"
+        echo "Response headers from every attempt (allow-listed):"
+        download_release_asset_headers "$headers" || true
+      } >&2
+    fi
     rm -f "$headers"
     return 0
   fi
