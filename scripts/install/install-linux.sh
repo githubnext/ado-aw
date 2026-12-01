@@ -36,8 +36,8 @@ main() {
   CHECKSUMS_PATH="$TMP_DIR/checksums.txt"
   CHECKSUM_LINE_PATH="$TMP_DIR/checksum.line"
 
-  curl -fsSL "$DOWNLOAD_BASE/$ASSET" -o "$BIN_PATH"
-  curl -fsSL "$DOWNLOAD_BASE/checksums.txt" -o "$CHECKSUMS_PATH"
+  download "$DOWNLOAD_BASE/$ASSET" "$BIN_PATH"
+  download "$DOWNLOAD_BASE/checksums.txt" "$CHECKSUMS_PATH"
 
   grep "  $ASSET\$" "$CHECKSUMS_PATH" > "$CHECKSUM_LINE_PATH" || {
     echo "Unable to find checksum entry for $ASSET." >&2
@@ -79,6 +79,18 @@ main() {
 
   echo "Installed ado-aw to $INSTALL_PATH"
   echo "Run: ado-aw --version"
+}
+
+# Retry transient failures. --retry-all-errors (curl >= 7.71) also retries
+# HTTP errors plain --retry treats as final, such as a non-standard status
+# from a proxy; older curl (still shipped by some distributions and macOS
+# releases) rejects the flag, so it is only added when supported.
+download() {
+  if curl --retry-all-errors --version >/dev/null 2>&1; then
+    curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors "$1" -o "$2"
+  else
+    curl -fsSL --retry 3 --retry-delay 5 "$1" -o "$2"
+  fi
 }
 
 require() {
