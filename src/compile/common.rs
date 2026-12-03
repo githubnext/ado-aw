@@ -2171,6 +2171,106 @@ fi
     }
 }
 
+/// Shell text defining `download_release_asset URL DEST`, the one way
+/// generated pipeline shell fetches a public release asset (compiler and AWF
+/// binaries, checksum manifests, the ado-script bundle, the Copilot CLI
+/// tarball, installer scripts).
+///
+/// Splice it at a `# ado-aw:fragment` marker and name
+/// [`DOWNLOAD_RELEASE_ASSET`] in the consumer's `phases:` so the registry
+/// lint shellchecks the composed script.
+pub fn download_release_asset_bash() -> String {
+    ShellScript::new(&DOWNLOAD_RELEASE_ASSET).render()
+}
+
+shell_script! {
+    /// Define `download_release_asset URL DEST`: a retrying, diagnosable
+    /// download of one public, unauthenticated asset.
+    ///
+    /// `--retry` alone retries only timeouts and 408/429/500/502/503/504, so
+    /// a non-standard status — the `618` something on the 1ES pool network
+    /// path intermittently answers GitHub release downloads with — failed
+    /// the step on its first attempt. `--retry-all-errors` retries those too.
+    /// `-f` still fails the step on whatever the final attempt returns, and
+    /// every caller keeps its checksum verification.
+    ///
+    /// On final failure it prints the allow-listed response headers of every
+    /// attempt plus the first 500 bytes of one diagnostic re-request, so the
+    /// log identifies who answered. When a retry recovers from an HTTP error
+    /// it still logs those headers as a warning, since an intermittent
+    /// failure will now rarely be final. Callers must never pass a credential:
+    /// the helper sends none, and it echoes response data to the build log.
+    DOWNLOAD_RELEASE_ASSET {
+        interpreter: Bash,
+        bindings: [],
+        externals: [],
+        fragments: [],
+        body: r###"
+# download_release_asset URL DEST: fetch one public, unauthenticated release
+# asset. Never pass a credential to it; on failure it logs response headers.
+#
+# --retry-all-errors (curl >= 7.71; the Ubuntu 22.04 pools ship 7.81) also
+# retries HTTP errors plain --retry treats as final, such as the non-standard
+# 618 an intermediary intermittently answers release downloads with. -f still
+# fails on the last attempt's error, and callers verify checksums afterwards.
+# --no-progress-meter (not -s) keeps curl's "Will retry in" warnings visible.
+download_release_asset() {
+  local url="$1" dest="$2"
+  local headers body meta rc=0
+  headers=$(mktemp)
+  meta=$(curl -fL --no-progress-meter --retry 3 --retry-delay 5 --retry-all-errors \
+    -D "$headers" -o "$dest" -w '%{http_code} %{remote_ip}' "$url") || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    # A retry recovered: still log who answered the failed attempt(s).
+    if awk '/^HTTP\// && $2 >= 400 { found = 1 } END { exit !found }' "$headers"; then
+      {
+        echo "##[warning]Download recovered after retrying an HTTP error: ${url%%\?*}"
+        echo "Response headers from every attempt (allow-listed):"
+        download_release_asset_headers "$headers" || true
+      } >&2
+    fi
+    rm -f "$headers"
+    return 0
+  fi
+  rm -f "$dest"
+  body=$(mktemp)
+  {
+    echo "##[error]Download failed after retries (curl exit $rc; last HTTP status and remote IP: ${meta:-none}): ${url%%\?*}"
+    echo "Response headers from every attempt (allow-listed):"
+    download_release_asset_headers "$headers" || true
+    echo "Diagnostic re-request (single attempt, first 500 bytes; an intermittent failure may not reproduce):"
+    meta=$(curl -sSL --max-time 30 --range 0-499 \
+      -D "$headers" -o "$body" -w '%{http_code} %{remote_ip}' "$url") || true
+    echo "  HTTP status and remote IP: ${meta:-none}"
+    download_release_asset_headers "$headers" || true
+    echo "  Body:"
+    head -c 500 "$body" | tr -c '[:print:]\n\t' '?' | sed 's/##/# #/g' || true
+    echo
+  } >&2
+  rm -f "$headers" "$body"
+  return "$rc"
+}
+
+# Print identifying response headers only (status lines, server, proxy and
+# CDN markers, redirect target without its signed query string). Everything
+# else, including cookies and any auth challenge, is dropped. "##" is broken
+# up so a hostile response cannot inject an Azure DevOps logging command.
+download_release_asset_headers() {
+  awk '{
+    sub(/\r$/, "")
+    lower = tolower($0)
+    if (lower ~ /^location:/) {
+      sub(/\?.*/, "?<query redacted>")
+      print "  " $0
+    } else if ($0 ~ /^HTTP\// || lower ~ /^(server|via|date|age|content-type|content-length|x-cache[a-z-]*|x-served-by|x-timer|x-fastly-request-id|x-github-request-id|x-azure-ref[a-z-]*|x-msedge-ref|x-ms-request-id|x-squid-error|cf-ray|proxy-status|proxy-connection):/) {
+      print "  " $0
+    }
+  }' "$1" | sed 's/##/# #/g'
+}
+"###,
+    }
+}
+
 /// Whether this workflow routes Azure DevOps access through the policy engine.
 ///
 /// `permissions.read` is the activation switch and trusted token source. The
@@ -7752,6 +7852,33 @@ safe-outputs:
                 .lines()
                 .any(|line| line.starts_with("ADO_PROXY_COLLECTION="))
         );
+    }
+
+    #[test]
+    fn smoke_orchestrator_download_script_mirrors_the_generated_helper() {
+        // The smoke orchestrator's inline steps are not compiler output, so
+        // they carry a copy of the helper. Keep the two from drifting.
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests")
+            .join("smoke")
+            .join("download-release-asset.sh");
+        let smoke = std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("read {}: {e}", path.display()))
+            .replace("\r\n", "\n");
+        let helper = download_release_asset_bash();
+        assert!(
+            smoke.contains(helper.trim()),
+            "{} must contain DOWNLOAD_RELEASE_ASSET verbatim",
+            path.display()
+        );
+        // These downloads are public; the failure path logs response data,
+        // so a credential must never be sent through the helper.
+        for credential in ["Authorization", "-H ", "--header", "-u ", "--user", "TOKEN"] {
+            assert!(
+                !helper.contains(credential),
+                "release download helper must not send credentials ({credential})"
+            );
+        }
     }
 
     #[test]

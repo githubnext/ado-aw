@@ -20,10 +20,17 @@ shell_script! {
         interpreter: Bash,
         bindings: [TOOLCHAIN],
         externals: [HOME],
-        fragments: [],
+        fragments: [download_helper],
+        phases: [download_helper = crate::compile::DOWNLOAD_RELEASE_ASSET],
         body: r###"
 set -eo pipefail
-curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+# ado-aw:fragment download_helper
+# Download to a file rather than piping into sh, so a retried or failed
+# transfer can never feed a partial installer to the shell.
+ELAN_INIT=$(mktemp)
+trap 'rm -f "$ELAN_INIT"' EXIT
+download_release_asset https://elan.lean-lang.org/elan-init.sh "$ELAN_INIT"
+sh "$ELAN_INIT" -y --default-toolchain "$TOOLCHAIN"
 echo "##vso[task.prependpath]$HOME/.elan/bin"
 export PATH="$HOME/.elan/bin:$PATH"
 lean --version || echo "Lean installed via elan"
@@ -112,6 +119,10 @@ fn lean_install_bash_step(config: &LeanRuntimeConfig) -> BashStep {
     let toolchain = config.toolchain().unwrap_or("stable");
     ShellScript::new(&INSTALL_LEAN)
         .bind_text("TOOLCHAIN", toolchain)
+        .fragment(
+            "download_helper",
+            crate::compile::download_release_asset_bash(),
+        )
         .into_step("Install Lean 4 (elan)")
 }
 

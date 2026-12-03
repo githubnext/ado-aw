@@ -83,12 +83,14 @@ shell_script! {
         interpreter: Bash,
         bindings: [RELEASE_BASE_URL, VERSION],
         externals: [],
-        fragments: [],
+        fragments: [download_helper],
+        phases: [download_helper = crate::compile::DOWNLOAD_RELEASE_ASSET],
         body: r#"
 set -eo pipefail
+# ado-aw:fragment download_helper
 mkdir -p /tmp/ado-aw-scripts
-curl -fsSL "$RELEASE_BASE_URL/v$VERSION/checksums.txt" -o /tmp/ado-aw-scripts/checksums.txt
-curl -fsSL "$RELEASE_BASE_URL/v$VERSION/ado-script.zip" -o /tmp/ado-aw-scripts/ado-script.zip
+download_release_asset "$RELEASE_BASE_URL/v$VERSION/checksums.txt" /tmp/ado-aw-scripts/checksums.txt
+download_release_asset "$RELEASE_BASE_URL/v$VERSION/ado-script.zip" /tmp/ado-aw-scripts/ado-script.zip
 cd /tmp/ado-aw-scripts && grep "ado-script.zip" checksums.txt | sha256sum -c -
 unzip -o /tmp/ado-aw-scripts/ado-script.zip -d /tmp/ado-aw-scripts/
 "#,
@@ -656,6 +658,10 @@ pub(crate) fn install_and_download_steps_typed(
         let mut b = ShellScript::new(&DOWNLOAD_ADO_AW_SCRIPTS_RELEASE)
             .bind_text("RELEASE_BASE_URL", RELEASE_BASE_URL)
             .bind_text("VERSION", version)
+            .fragment(
+                "download_helper",
+                crate::compile::download_release_asset_bash(),
+            )
             .into_step(format!("Download ado-aw scripts (v{version})"))
             .with_condition(Condition::Succeeded);
         b.timeout = Some(std::time::Duration::from_secs(300));

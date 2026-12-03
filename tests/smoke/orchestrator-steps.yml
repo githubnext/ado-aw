@@ -105,9 +105,9 @@ steps:
           TAG="$(curl -fsSL --retry 3 --retry-delay 5 \
             https://api.github.com/repos/githubnext/ado-aw/releases/latest | jq -er '.tag_name')"
           echo "Latest released ado-aw: $TAG"
-          curl -fsSL --retry 3 --retry-delay 5 \
+          bash tests/smoke/download-release-asset.sh \
             "https://github.com/githubnext/ado-aw/releases/download/${TAG}/ado-aw-linux-x64" \
-            -o target/release/ado-aw
+            target/release/ado-aw
           chmod +x target/release/ado-aw
           target/release/ado-aw --version
           echo "##vso[task.setvariable variable=SMOKE_RELEASED_TAG]$TAG"
@@ -149,10 +149,10 @@ steps:
           VERSION_JSON="$(target/release/ado-aw catalog --kind versions --json)"
           AWF_VERSION="$(printf '%s' "$VERSION_JSON" | jq -er '.versions.awf')"
           AWF_BASE="https://github.com/github/gh-aw-firewall/releases/download/v${AWF_VERSION}"
-          curl -fsSL --retry 3 --retry-delay 5 \
-            "$AWF_BASE/awf-linux-x64" -o "$STAGE/awf-linux-x64"
-          curl -fsSL --retry 3 --retry-delay 5 \
-            "$AWF_BASE/checksums.txt" -o "$STAGE/awf-upstream-checksums.txt"
+          bash tests/smoke/download-release-asset.sh \
+            "$AWF_BASE/awf-linux-x64" "$STAGE/awf-linux-x64"
+          bash tests/smoke/download-release-asset.sh \
+            "$AWF_BASE/checksums.txt" "$STAGE/awf-upstream-checksums.txt"
 
           EXPECTED_AWF="$(
             awk '$2 == "awf-linux-x64" || $2 == "*awf-linux-x64" { print $1; exit }' \

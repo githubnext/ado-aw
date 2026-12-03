@@ -4163,6 +4163,7 @@ fn download_compiler_step(
                 "PIPELINE_WORKSPACE",
                 Binding::ado_macro("Pipeline.Workspace"),
             )
+            .fragment("download_helper", common::download_release_asset_bash())
             .into_step(format!(
                 "Download agentic pipeline compiler (v{compiler_version})"
             )),
@@ -4178,17 +4179,19 @@ shell_script! {
         interpreter: Bash,
         bindings: [COMPILER_VERSION, PIPELINE_WORKSPACE],
         externals: [],
-        fragments: [],
+        fragments: [download_helper],
+        phases: [download_helper = common::DOWNLOAD_RELEASE_ASSET],
         body: r###"
 set -eo pipefail
+# ado-aw:fragment download_helper
 DOWNLOAD_DIR="$PIPELINE_WORKSPACE/agentic-pipeline-compiler"
 DOWNLOAD_URL="https://github.com/githubnext/ado-aw/releases/download/v$COMPILER_VERSION/ado-aw-linux-x64"
 CHECKSUM_URL="https://github.com/githubnext/ado-aw/releases/download/v$COMPILER_VERSION/checksums.txt"
 
 mkdir -p "$DOWNLOAD_DIR"
 echo "Downloading ado-aw v$COMPILER_VERSION from GitHub Releases..."
-curl -fsSL -o "$DOWNLOAD_DIR/ado-aw-linux-x64" "$DOWNLOAD_URL"
-curl -fsSL -o "$DOWNLOAD_DIR/checksums.txt" "$CHECKSUM_URL"
+download_release_asset "$DOWNLOAD_URL" "$DOWNLOAD_DIR/ado-aw-linux-x64"
+download_release_asset "$CHECKSUM_URL" "$DOWNLOAD_DIR/checksums.txt"
 
 echo "Verifying checksum..."
 cd "$DOWNLOAD_DIR" || exit 1
@@ -4207,9 +4210,11 @@ shell_script! {
         interpreter: Bash,
         bindings: [AWF_VERSION, PIPELINE_WORKSPACE],
         externals: [],
-        fragments: [],
+        fragments: [download_helper],
+        phases: [download_helper = common::DOWNLOAD_RELEASE_ASSET],
         body: r###"
 set -eo pipefail
+# ado-aw:fragment download_helper
 
 DOWNLOAD_DIR="$PIPELINE_WORKSPACE/awf"
 DOWNLOAD_URL="https://github.com/github/gh-aw-firewall/releases/download/v$AWF_VERSION/awf-linux-x64"
@@ -4217,8 +4222,8 @@ CHECKSUM_URL="https://github.com/github/gh-aw-firewall/releases/download/v$AWF_V
 
 mkdir -p "$DOWNLOAD_DIR"
 echo "Downloading AWF v$AWF_VERSION from GitHub Releases..."
-curl -fsSL -o "$DOWNLOAD_DIR/awf-linux-x64" "$DOWNLOAD_URL"
-curl -fsSL -o "$DOWNLOAD_DIR/checksums.txt" "$CHECKSUM_URL"
+download_release_asset "$DOWNLOAD_URL" "$DOWNLOAD_DIR/awf-linux-x64"
+download_release_asset "$CHECKSUM_URL" "$DOWNLOAD_DIR/checksums.txt"
 
 echo "Verifying checksum..."
 cd "$DOWNLOAD_DIR" || exit 1
@@ -4463,6 +4468,7 @@ fn download_awf_step(supply_chain: Option<&SupplyChainConfig>) -> Vec<Step> {
                 "PIPELINE_WORKSPACE",
                 Binding::ado_macro("Pipeline.Workspace"),
             )
+            .fragment("download_helper", common::download_release_asset_bash())
             .into_step(format!(
                 "Download AWF (Agentic Workflow Firewall) v{AWF_VERSION}"
             )),
