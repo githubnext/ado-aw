@@ -168,3 +168,5 @@
 {"id":"findings_concrete","question":"Does the agent output describe specific security concerns tied to the pull request diff rather than generic security advice?","answer":"NO","model":"evals","timestamp":"2026-11-26T16:19:03.097Z","runid":"45856833092"}
 {"id":"review_submitted","question":"Did the agent submit a pull request review?","answer":"YES","model":"evals","timestamp":"2026-11-26T16:46:36.370Z","runid":"45861177843"}
 {"id":"findings_concrete","question":"Does the agent output describe specific security concerns tied to the pull request diff rather than generic security advice?","answer":"YES","model":"evals","timestamp":"2026-11-26T16:46:36.370Z","runid":"45861177843"}
+{"id":"review_submitted","question":"Did the agent submit a pull request review?","answer":"YES","model":"evals","timestamp":"2026-12-03T14:56:23.009Z","runid":"47131568566"}
+{"id":"findings_concrete","question":"Does the agent output describe specific security concerns tied to the pull request diff rather than generic security advice?","answer":"NO","model":"evals","timestamp":"2026-12-03T14:56:23.009Z","runid":"47131568566"}
