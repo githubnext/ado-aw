@@ -133,6 +133,9 @@ ado-aw compile dependency-updater.md
 
 # Or specify a custom output location
 ado-aw compile dependency-updater.md -o path/to/dependency-updater.lock.yml
+
+# Or recompile every agentic pipeline detected in the current directory
+ado-aw compile
 ```
 
 This generates a complete Azure DevOps pipeline YAML file. The compiler also
@@ -795,8 +798,6 @@ network:
 
 ## CLI Reference
 
-- `audit <build-id-or-url>` - Audit a single Azure DevOps build: download artifacts, analyze logs, render Markdown or JSON report. See [`docs/audit.md`](docs/audit.md).
-
 ```
 ado-aw [OPTIONS] <COMMAND>
 
@@ -836,7 +837,9 @@ The `secrets` command has three subcommands:
 - `ado-aw secrets list` — list variable names and flags on every matched definition. Never prints values.
 - `ado-aw secrets delete <name>` — delete a pipeline variable from every matched definition.
 
-All three accept `--all-repos` / `--source <path>` for project-scope (Preview-driven) discovery instead of local-fixture matching. See [docs/cli.md](docs/cli.md) for the full flag reference.
+To investigate a failing run, use `ado-aw audit <build-id-or-url>`, which downloads the build's artifacts, analyzes the logs, and renders a Markdown or JSON report. See [`docs/audit.md`](docs/audit.md).
+
+All three `secrets` subcommands accept `--all-repos` / `--source <path>` for project-scope (Preview-driven) discovery instead of local-fixture matching. See [docs/cli.md](docs/cli.md) for the full flag reference.
 
 ---
 
