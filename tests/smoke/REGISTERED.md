@@ -118,16 +118,30 @@ it. Do not put any of these tokens in a variable group or on an orchestrator.
 
 ## Required permissions
 
-The principal behind `ado-aw-ci-write`, used only after artifact publication,
-needs:
+Grants are made to two project groups, never to the principals directly:
 
-- Contribute / Create branch / Delete refs / Contribute to pull requests on
-  `ado-aw-mirror` and `agent-definitions`;
-- Queue builds on the registered lane, victim, and queue-target definitions;
-- project-level **Stop builds** (gate self-cancel is checked against a
-  build-instance token, not the definition);
-- Read builds and artifacts, and edit build quality / tags, in the project;
-- work-item write in the project (canary, executor e2e).
+| Group | Member |
+| --- | --- |
+| `[Test]\ado-aw CI write` | `ado-aw-ci-write` service principal (also in `[Test]\Contributors`) |
+| `[Test]\ado-aw CI read` | `ado-aw-ci-read` service principal (also in `[Test]\Readers`) |
+
+`outlookweb` grants Contributors and Readers **no** project-level Git access
+and only limited build rights, so the groups carry everything explicitly.
+
+`[Test]\ado-aw CI write` needs:
+
+- Git Read, Contribute, Force push (needed to delete refs), Create branch,
+  Create tag, Contribute to pull requests on `ado-aw-mirror` and
+  `agent-definitions` (allow mask `16446`);
+- project-level Build **View builds**, **Edit build quality** (build tags),
+  **Queue builds** (lane, victim, queue target), **Update build information**
+  (build attachments and pipeline artifacts), and **Stop builds** (gate
+  self-cancel, smoke timeouts). Granting Build permissions needs *Administer
+  build permissions*, which Project Administrators lack in `outlookweb`;
+- work-item write in the project (inherited from Contributors).
+
+`[Test]\ado-aw CI read` needs Git Read on `ado-aw-mirror` and
+`ado-aw-e2e-fixture` (allow mask `2`).
 
 Lane and victim build identities (`Test Build Service (outlookweb)`, because
 the project enforces job authorization scope) need Code Read on
@@ -191,18 +205,16 @@ with no logs.
    identity) and `github.com_githubnext` (GitHub App) created. Their service
    principals are `outlookweb-Test-92998940-…` (app `7d87cc7d-…`) and
    `outlookweb-Test-1577d8d9-…` (app `4ef5b9ab-…`).
-   ✅ Both service principals are users of `outlookweb`: `ado-aw-ci-read` in
-   `[Test]\Readers`, `ado-aw-ci-write` in `[Test]\Contributors`.
-   ✅ `ado-aw-ci-write` has explicit Contribute, Force push (needed to delete
-   refs), Create branch and Contribute to pull requests on `ado-aw-mirror`
-   and `agent-definitions`.
-   ⏳ Both must have the **Basic** access level (Organization settings →
-   Users). Group membership alone leaves them with no access, and every call
-   fails `VS800075` (executor e2e build `5073490`).
-   ⏳ `ado-aw-ci-write` needs project-level Build **View builds**, **Edit
-   build quality**, **Queue builds** and **Stop builds**. Granting these needs
-   *Administer build permissions*, which Project Administrators do not have in
-   `outlookweb`.
+   ✅ Both service principals are users of `outlookweb` with Basic access:
+   `ado-aw-ci-read` in `[Test]\Readers` + `[Test]\ado-aw CI read`,
+   `ado-aw-ci-write` in `[Test]\Contributors` + `[Test]\ado-aw CI write`.
+   ✅ Git grants on both groups as listed under *Required permissions*.
+   Executor e2e build `5092831`: 28 passed, 4 failed (all Build
+   permissions), 27 skipped (no GitHub token yet). Candidate smoke build
+   `5092980` stages to `ado-aw-mirror`, then fails to queue the lane.
+   ⏳ `[Test]\ado-aw CI write` needs the project-level Build permissions
+   under *Required permissions*; a PCA (or anyone with *Administer build
+   permissions*) must grant them.
 8. ✅ **GitHub-backed definitions registered** on `github.com_githubnext`:
    queue target `2882`, ado-script e2e `2883`, executor e2e `2884`, trigger
    e2e `2885`, candidate orchestrator `2886`, released orchestrator `2887`.
