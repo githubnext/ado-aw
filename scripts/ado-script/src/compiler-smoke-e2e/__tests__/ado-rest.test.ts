@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { AdoRest, redactToken } from "../ado-rest.js";
+import { makeZip } from "./zip-fixture.js";
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -27,6 +28,92 @@ function makeRest(
     ...extra,
   });
 }
+
+describe("AdoRest.downloadArtifactFile", () => {
+  const artifactJson = {
+    name: "safe_outputs",
+    resource: { downloadUrl: "https://artprod.example/safe_outputs?format=zip" },
+  };
+
+  it("downloads the artifact zip with auth and returns the named file", async () => {
+    const zip = makeZip([
+      { name: "safe_outputs/safe-outputs-executed.ndjson", data: '{"name":"noop"}\n', deflate: true },
+    ]);
+    const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+      String(url).startsWith("https://artprod.example/")
+        ? new Response(new Uint8Array(zip), { status: 200 })
+        : jsonResponse(200, artifactJson),
+    );
+    const rest = makeRest(fetchImpl as unknown as typeof fetch);
+    const content = await rest.downloadArtifactFile(42, "safe_outputs", "safe-outputs-executed.ndjson");
+    expect(content).toBe('{"name":"noop"}\n');
+    const download = fetchImpl.mock.calls[1] as unknown as [string, RequestInit];
+    expect(download[0]).toBe(artifactJson.resource.downloadUrl);
+    expect((download[1].headers as Record<string, string>).Authorization).toMatch(/^Basic /);
+  });
+
+  it("returns undefined when the artifact lacks the file", async () => {
+    const zip = makeZip([{ name: "safe_outputs/logs/agent-output.txt", data: "x" }]);
+    const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+      String(url).startsWith("https://artprod.example/")
+        ? new Response(new Uint8Array(zip), { status: 200 })
+        : jsonResponse(200, artifactJson),
+    );
+    const rest = makeRest(fetchImpl as unknown as typeof fetch);
+    await expect(
+      rest.downloadArtifactFile(42, "safe_outputs", "safe-outputs-executed.ndjson"),
+    ).resolves.toBeUndefined();
+  });
+
+  it("retries a failed download, then reports the last error", async () => {
+    const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+      String(url).startsWith("https://artprod.example/")
+        ? emptyResponse(503)
+        : jsonResponse(200, artifactJson),
+    );
+    const rest = makeRest(fetchImpl as unknown as typeof fetch);
+    await expect(
+      rest.downloadArtifactFile(42, "safe_outputs", "safe-outputs-executed.ndjson", {
+        retries: 2,
+        retryDelayMs: 1,
+      }),
+    ).rejects.toThrow(/after 2 attempts: artifact download -> HTTP 503/);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    ["a non-zip body", () => Buffer.from("<html>sign in</html>"), /not a zip archive/],
+    [
+      "an ambiguous archive",
+      () =>
+        makeZip([
+          { name: "safe_outputs/a/safe-outputs-executed.ndjson", data: "1" },
+          { name: "safe_outputs/b/safe-outputs-executed.ndjson", data: "2" },
+        ]),
+      /2 entries named 'safe-outputs-executed.ndjson'/,
+    ],
+  ])("fails fast without retrying %s", async (_label, body, message) => {
+    const fetchImpl = vi.fn(async (url: string | URL | Request) =>
+      String(url).startsWith("https://artprod.example/")
+        ? new Response(new Uint8Array(body()), { status: 200 })
+        : jsonResponse(200, artifactJson),
+    );
+    const log = vi.fn();
+    const rest = makeRest(fetchImpl as unknown as typeof fetch, { log });
+    const result = rest.downloadArtifactFile(42, "safe_outputs", "safe-outputs-executed.ndjson", {
+      retries: 3,
+      retryDelayMs: 1,
+    });
+    await expect(result).rejects.toThrow(
+      /could not read 'safe-outputs-executed.ndjson' from artifact 'safe_outputs' on build #42: /,
+    );
+    await expect(result).rejects.toThrow(message);
+    // One artifact lookup plus a single download: a deterministic parse
+    // failure must not consume the retry budget.
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(log).not.toHaveBeenCalledWith(expect.stringContaining("retrying"));
+  });
+});
 
 describe("AdoRest.getArtifact", () => {
   it("returns the artifact on the first successful attempt", async () => {

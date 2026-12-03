@@ -740,15 +740,20 @@ extension_enum! {
 /// field order).
 pub fn collect_extensions(front_matter: &FrontMatter) -> Vec<Extension> {
     // ── Always-on internal extensions ──
-    // Always-on ado-script extension. Owns both the gate evaluator
-    // (Setup job) and the runtime-import resolver (Agent job). Internal
-    // gating on `filters:` and `inlined-imports` means the extension
-    // emits no steps when neither feature is needed.
+    // Always-on ado-script extension. Owns the gate evaluator (Setup
+    // job), the runtime-import resolver, and delivery of the ado-script
+    // bundle to the Agent job. The Setup-job half is gated on `filters:`
+    // / synthetic-PR; the Agent-job install + download is always emitted
+    // because the fail-closed SafeOutputs probe (`mcp-probe.js`) runs in
+    // every Agent job.
     //
     // Phase: `System` — so its `UseNode@1` install + bundle download +
     // resolver step run BEFORE any user-facing Runtime extension (e.g.
     // `NodeExtension`). The user's pinned Node version then "wins last"
-    // on PATH for the rest of the Agent job.
+    // on PATH for the rest of the Agent job. Bundle steps emitted after
+    // the Runtime phase (`mcp-probe.js` after MCPG starts,
+    // `approval-summary.js`, …) therefore run on the user's Node, which
+    // must provide global `fetch` (Node >= 18) as several bundles need it.
     let mut extensions = vec![
         Extension::AdoAwMarker(AdoAwMarkerExtension::default()),
         Extension::GitHub(GitHubExtension),
@@ -830,6 +835,12 @@ pub fn collect_extensions(front_matter: &FrontMatter) -> Vec<Extension> {
                 prepare_pr_base_active: front_matter.create_pr_config().is_some(),
                 azure_mcp_auth_active: front_matter.has_azure_authenticated_mcp_servers(),
                 ado_proxy_active: super::common::ado_proxy_runtime_enabled(front_matter),
+                // Always true: every Agent job starts MCPG with the always-on
+                // SafeOutputs backend and then runs the fail-closed
+                // `mcp-probe.js` readiness check, so the bundle (and the
+                // System-phase Node install) must always be delivered —
+                // even for a workflow with no configured safe outputs.
+                mcp_probe_active: true,
                 pr_trigger_for_synth,
                 supply_chain: front_matter.supply_chain().cloned(),
             }

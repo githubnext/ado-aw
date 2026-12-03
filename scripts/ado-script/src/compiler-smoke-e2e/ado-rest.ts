@@ -12,6 +12,7 @@
  */
 import { redact } from "./process.js";
 import { sleep as defaultSleep } from "./process.js";
+import { listZipEntries, readZipEntryByBasename } from "./zip.js";
 
 export interface AdoRestOptions {
   orgUrl: string;
@@ -155,6 +156,83 @@ export class AdoRest {
     return res;
   }
 
+  /**
+   * Download a build artifact's zip and return one file from it, matched by
+   * basename (artifact zips wrap their content in a root directory named
+   * after the artifact). Returns `undefined` when the artifact exists but
+   * does not contain the file — a meaningful outcome for callers, e.g. a
+   * Stage 3 that executed nothing writes no execution log.
+   *
+   * Artifact visibility reuses {@link getArtifact}'s bounded retry; the
+   * download itself retries transient failures on the same budget. Parsing
+   * the archive is deterministic, so a malformed, unsupported or ambiguous
+   * zip fails immediately with its own message instead of being retried.
+   */
+  async downloadArtifactFile(
+    buildId: number,
+    artifactName: string,
+    fileName: string,
+    opts: { retries?: number; retryDelayMs?: number } = {},
+  ): Promise<string | undefined> {
+    const retries = opts.retries ?? DEFAULT_ARTIFACT_RETRIES;
+    const retryDelayMs = opts.retryDelayMs ?? DEFAULT_ARTIFACT_RETRY_DELAY_MS;
+    const artifact = await this.getArtifact(buildId, artifactName, { retries, retryDelayMs });
+    const downloadUrl = artifact.resource?.downloadUrl;
+    if (!downloadUrl) {
+      throw new Error(`artifact '${artifactName}' on build #${buildId} has no downloadUrl`);
+    }
+
+    let zip: Buffer | undefined;
+    let lastErr: unknown;
+    for (let attempt = 1; attempt <= retries && zip === undefined; attempt++) {
+      try {
+        const res = await this.fetchImpl(downloadUrl, {
+          headers: { Authorization: this.authHeader, Accept: "application/zip" },
+          signal: AbortSignal.timeout(this.timeoutMs),
+        });
+        if (!res.ok) {
+          throw new Error(`artifact download -> HTTP ${res.status}`);
+        }
+        zip = Buffer.from(await res.arrayBuffer());
+      } catch (err) {
+        lastErr = err;
+        if (attempt < retries) {
+          this.log(
+            `[artifact-download] build #${buildId} '${artifactName}' attempt ${attempt}/${retries} failed, retrying in ${retryDelayMs}ms: ${errorMessage(
+              lastErr,
+            )}`,
+          );
+          await this.sleepImpl(retryDelayMs);
+        }
+      }
+    }
+    if (zip === undefined) {
+      throw new Error(
+        `could not download '${fileName}' from artifact '${artifactName}' on build #${buildId} after ${retries} attempts: ${errorMessage(
+          lastErr,
+        )}`,
+      );
+    }
+
+    let content: Buffer | undefined;
+    try {
+      content = readZipEntryByBasename(zip, fileName);
+    } catch (err) {
+      throw new Error(
+        `could not read '${fileName}' from artifact '${artifactName}' on build #${buildId}: ${errorMessage(err)}`,
+      );
+    }
+    if (content === undefined) {
+      this.log(
+        `[artifact-download] '${artifactName}' on build #${buildId} has no '${fileName}'; entries: ${
+          listZipEntries(zip).join(", ") || "<none>"
+        }`,
+      );
+      return undefined;
+    }
+    return content.toString("utf8");
+  }
+
   /** Read the observable tags on a completed child build. */
   async getBuildTags(
     buildId: number,
@@ -281,6 +359,11 @@ export class AdoRest {
     const res = await this.request<{ value?: BuildSummary[] }>(path);
     return res?.value ?? [];
   }
+}
+
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return err === undefined ? "unknown error" : String(err);
 }
 
 /** Redact the ADO token from a diagnostic string before logging/reporting. */

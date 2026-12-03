@@ -1471,7 +1471,8 @@ fn push_agent_install_and_prepare_steps(
 
 /// Steps 14-16: AWF path step, renewable Azure WIF refresh sidecars, the
 /// credential-isolated ado-proxy policy engine, MCPG startup, the
-/// topology-peer liveness check, and the debug-only MCP backend check.
+/// topology-peer liveness check, the always-on SafeOutputs backend check,
+/// and the debug-only MCP backend check.
 ///
 /// Returns whether ado-proxy was enabled, so the caller can gate the
 /// matching teardown steps later in the job.
@@ -1519,7 +1520,17 @@ fn push_agent_mcp_startup_steps(
         steps.push(Step::Bash(verify_trusted_topology_peers_step()));
     }
 
-    // 16. Verify MCP backends (debug-only)
+    // 16. Fail closed when MCPG cannot serve the SafeOutputs backend. MCPG's
+    //     health check passes even when it refused to launch a backend, and
+    //     an agent without safe-output tools would otherwise "succeed" with
+    //     zero proposals. Always on, for every target. The `mcp-probe.js`
+    //     bundle was delivered by the always-on ado-script extension
+    //     (`mcp_probe_active`) in step 13, before MCPG started. The
+    //     diagnostics step runs only when this probe failed.
+    steps.push(Step::Bash(verify_safeoutputs_backend_step()));
+    steps.push(Step::Bash(diagnose_safeoutputs_backend_step()));
+
+    // 16a. Verify every MCP backend (debug-only, warning-only)
     if cfg.debug_pipeline {
         steps.push(Step::Bash(verify_mcp_backends_step()));
     }
@@ -7110,79 +7121,167 @@ fn detect_custom_proposals_step(working_directory: &str, tools: &[String]) -> Re
 }
 
 shell_script! {
-    /// Debug-only probe (emitted when `--debug-pipeline` is on). Probes every
-    /// MCPG backend via MCP `initialize` + `tools/list` to surface broken
-    /// backends early. Mirrors the legacy
-    /// `generate_debug_pipeline_replacements` bash body.
-    VERIFY_MCP_BACKENDS {
+    /// Run the `mcp-probe` ado-script bundle. Every input — mode, gateway URL,
+    /// servers, required tools, timings — reaches the bundle through the
+    /// step's `env:` block (see `scripts/ado-script/src/mcp-probe/config.ts`),
+    /// and the MCPG API key only as a step-env secret, so the body is a single
+    /// fixed invocation shared by both probe steps.
+    RUN_MCP_PROBE {
         interpreter: Bash,
-        bindings: [MCPG_PORT],
-        externals: [MCPG_API_KEY],
+        bindings: [MCP_PROBE_PATH],
+        externals: [],
+        fragments: [],
+        body: r#"
+set -euo pipefail
+node "$MCP_PROBE_PATH"
+"#,
+    }
+}
+
+shell_script! {
+    /// Failure-only diagnostics for the SafeOutputs readiness probe. The
+    /// `mcp-probe` bundle deliberately does not need Docker, so the MCPG
+    /// container state and logs that explain *why* the backend is unavailable
+    /// are dumped here. Every command is best-effort: this step only adds
+    /// evidence to a job that has already failed.
+    DIAGNOSE_SAFEOUTPUTS_BACKEND {
+        interpreter: Bash,
+        bindings: [MCPG_PORT, MCPG_CONTAINER],
+        externals: [],
         fragments: [],
         body: r###"
-echo "=== Probing MCP backends ==="
-PROBE_FAILED=false
-for server in $(jq -r '.mcpServers | keys[]' /tmp/awf-tools/mcp-config.json); do
-  echo ""
-  echo "--- Probing: $server ---"
-  # MCP requires initialize handshake before tools/list.
-  # Send initialize first, then tools/list in a second request
-  # using the session ID from the initialize response.
-  INIT_RESPONSE=$(curl -s -D /tmp/probe-headers.txt -o /tmp/probe-init.json -w "%{http_code}" --max-time 120 -X POST \
-    -H "Authorization: $MCPG_API_KEY" \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json, text/event-stream" \
-    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ado-aw-probe","version":"1.0"}}}' \
-    "http://localhost:$MCPG_PORT/mcp/$server" 2>&1)
-  SESSION_ID=$(grep -i "mcp-session-id" /tmp/probe-headers.txt 2>/dev/null | tr -d '\r' | awk '{print $2}')
-  echo "Initialize: HTTP $INIT_RESPONSE, session=$SESSION_ID"
-
-  if [ -z "$SESSION_ID" ]; then
-    echo "##vso[task.logissue type=warning]MCP backend '$server' did not return a session ID"
-    cat /tmp/probe-init.json 2>/dev/null || true
-    PROBE_FAILED=true
-    continue
-  fi
-
-  # Now send tools/list with the session
-  HTTP_CODE=$(curl -s -o /tmp/probe-response.json -w "%{http_code}" --max-time 120 -X POST \
-    -H "Authorization: $MCPG_API_KEY" \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json, text/event-stream" \
-    -H "Mcp-Session-Id: $SESSION_ID" \
-    -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-    "http://localhost:$MCPG_PORT/mcp/$server" 2>&1)
-  BODY=$(cat /tmp/probe-response.json 2>/dev/null || echo "(empty)")
-  # Extract tool count from SSE data line
-  TOOL_COUNT=$(echo "$BODY" | grep '^data:' | sed 's/^data: //' | jq -r '.result.tools | length' 2>/dev/null || echo "?")
-  echo "tools/list: HTTP $HTTP_CODE"
-  if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ] && [ "$TOOL_COUNT" != "?" ]; then
-    echo "✓ $server: $TOOL_COUNT tools available"
-  else
-    echo "##vso[task.logissue type=warning]MCP backend '$server' tools/list returned HTTP $HTTP_CODE"
-    echo "Response: $BODY"
-    PROBE_FAILED=true
-  fi
-done
-
+echo "=== MCPG health ==="
+curl -sS --max-time 10 "http://localhost:$MCPG_PORT/health" 2>&1 || true
 echo ""
-echo "=== MCPG health after probes ==="
-curl -sf "http://localhost:$MCPG_PORT/health" | jq . || true
-
-if [ "$PROBE_FAILED" = "true" ]; then
-  echo "##vso[task.logissue type=warning]One or more MCP backends failed to initialize — check logs above"
-fi
+echo "=== MCPG container state ($MCPG_CONTAINER) ==="
+docker inspect -f '{{.State.Status}} (exit={{.State.ExitCode}})' "$MCPG_CONTAINER" 2>&1 || true
+docker ps -a --no-trunc 2>&1 || true
+echo "=== MCPG container logs ($MCPG_CONTAINER) ==="
+docker logs --tail 300 "$MCPG_CONTAINER" 2>&1 || true
 "###,
     }
 }
 
+/// Name of the always-present SafeOutputs entry in the MCPG config (see
+/// `common::compile_mcpg`). MCPG serves it at `/mcp/<name>`.
+const SAFEOUTPUTS_MCPG_SERVER: &str = "safeoutputs";
+
+/// Upper bound on how long the SafeOutputs probe keeps retrying while MCPG is
+/// still launching the SafeOutputs stdio container.
+const SAFEOUTPUTS_PROBE_TIMEOUT_SECS: u64 = 60;
+
+/// Pause between SafeOutputs probe attempts.
+const SAFEOUTPUTS_PROBE_INTERVAL_SECS: u64 = 3;
+
+/// Per-request timeout for the SafeOutputs probe's `initialize` / `tools/list`.
+const SAFEOUTPUTS_PROBE_REQUEST_TIMEOUT_SECS: u64 = 30;
+
+/// Same-job variable the SafeOutputs probe raises before failing, which gates
+/// [`diagnose_safeoutputs_backend_step`].
+const SAFEOUTPUTS_PROBE_FAILED_VAR: &str = "ADO_AW_SAFEOUTPUTS_PROBE_FAILED";
+
+/// MCP client config the debug probe reads its server list from (written by
+/// the MCPG start step for the agent).
+const AGENT_MCP_CONFIG_PATH: &str = "/tmp/awf-tools/mcp-config.json";
+
+/// A `RUN_MCP_PROBE` step with the env every mode shares: the bundle path,
+/// the local MCPG URL, and the gateway key as a step-env secret.
+fn mcp_probe_step(display_name: &str, mode: &str) -> BashStep {
+    use super::ir::env::EnvValue;
+    ShellScript::new(&RUN_MCP_PROBE)
+        .bind_text(
+            "MCP_PROBE_PATH",
+            super::extensions::ado_script::MCP_PROBE_PATH,
+        )
+        .into_step(display_name)
+        .with_env("MCP_PROBE_MODE", EnvValue::literal(mode))
+        .with_env(
+            "MCP_PROBE_GATEWAY_URL",
+            EnvValue::literal(format!("http://localhost:{MCPG_PORT}")),
+        )
+        .with_env("MCPG_API_KEY", EnvValue::secret("MCP_GATEWAY_API_KEY"))
+}
+
+/// Debug-only (`--debug-pipeline`), warning-only probe of every MCPG backend
+/// listed in the agent's MCP config: a single attempt per server, a generous
+/// request timeout, and never a job failure.
 fn verify_mcp_backends_step() -> BashStep {
     use super::ir::env::EnvValue;
-    ShellScript::new(&VERIFY_MCP_BACKENDS)
-        .bind("MCPG_PORT", Binding::number(MCPG_PORT.into()))
-        .into_step("Verify MCP backends")
-        .with_env("MCPG_API_KEY", EnvValue::pipeline_var("MCP_GATEWAY_API_KEY"))
+    mcp_probe_step("Verify MCP backends", "warn")
+        .with_env(
+            "MCP_PROBE_SERVERS_FROM_CONFIG",
+            EnvValue::literal(AGENT_MCP_CONFIG_PATH),
+        )
+        .with_env("MCP_PROBE_TIMEOUT_SECONDS", EnvValue::literal("0"))
+        .with_env(
+            "MCP_PROBE_REQUEST_TIMEOUT_SECONDS",
+            EnvValue::literal("120"),
+        )
 }
+
+/// Always-on, fail-closed SafeOutputs readiness check. MCPG's `/health`
+/// endpoint reports healthy even when it refused to launch a backend (e.g. a
+/// mount-policy rejection of the SafeOutputs stdio container), and an agent
+/// without safe-output tools otherwise "succeeds" with zero proposals. The
+/// `mcp-probe` bundle performs MCP `initialize` + `tools/list` against the
+/// `safeoutputs` backend through MCPG, retrying for a bounded window, and
+/// requires at least one tool plus every always-on diagnostic tool (`noop`,
+/// …). On failure it raises [`SAFEOUTPUTS_PROBE_FAILED_VAR`] and exits
+/// non-zero, failing the Agent job before the agent runs.
+fn verify_safeoutputs_backend_step() -> BashStep {
+    use super::ir::env::EnvValue;
+    let required_tools = crate::safe_outputs::ALWAYS_ON_TOOLS.join(" ");
+    mcp_probe_step(VERIFY_SAFEOUTPUTS_BACKEND_DISPLAY_NAME, "require")
+        .with_env(
+            "MCP_PROBE_SERVERS",
+            EnvValue::literal(SAFEOUTPUTS_MCPG_SERVER),
+        )
+        .with_env(
+            "MCP_PROBE_REQUIRED_TOOLS",
+            EnvValue::literal(required_tools),
+        )
+        .with_env(
+            "MCP_PROBE_TIMEOUT_SECONDS",
+            EnvValue::literal(SAFEOUTPUTS_PROBE_TIMEOUT_SECS.to_string()),
+        )
+        .with_env(
+            "MCP_PROBE_INTERVAL_SECONDS",
+            EnvValue::literal(SAFEOUTPUTS_PROBE_INTERVAL_SECS.to_string()),
+        )
+        .with_env(
+            "MCP_PROBE_REQUEST_TIMEOUT_SECONDS",
+            EnvValue::literal(SAFEOUTPUTS_PROBE_REQUEST_TIMEOUT_SECS.to_string()),
+        )
+        .with_env(
+            "MCP_PROBE_FAILURE_VARIABLE",
+            EnvValue::literal(SAFEOUTPUTS_PROBE_FAILED_VAR),
+        )
+}
+
+/// Runs only when the SafeOutputs probe itself failed (not on any earlier
+/// failure): dumps MCPG health and container state/logs. See
+/// [`DIAGNOSE_SAFEOUTPUTS_BACKEND`].
+fn diagnose_safeoutputs_backend_step() -> BashStep {
+    use super::ir::condition::Expr;
+    ShellScript::new(&DIAGNOSE_SAFEOUTPUTS_BACKEND)
+        .bind("MCPG_PORT", Binding::number(MCPG_PORT.into()))
+        .bind_text("MCPG_CONTAINER", MCPG_CONTAINER_NAME)
+        .into_step(DIAGNOSE_SAFEOUTPUTS_BACKEND_DISPLAY_NAME)
+        .with_condition(Condition::And(vec![
+            Condition::Failed,
+            Condition::Eq(
+                Expr::Variable(SAFEOUTPUTS_PROBE_FAILED_VAR.into()),
+                Expr::Literal("true".into()),
+            ),
+        ]))
+}
+
+/// Display name of [`verify_safeoutputs_backend_step`].
+const VERIFY_SAFEOUTPUTS_BACKEND_DISPLAY_NAME: &str = "Verify SafeOutputs MCP backend";
+
+/// Display name of [`diagnose_safeoutputs_backend_step`].
+const DIAGNOSE_SAFEOUTPUTS_BACKEND_DISPLAY_NAME: &str =
+    "Diagnose SafeOutputs MCP backend (on failure)";
 
 // ─────────────────────────────────────────────────────────────────────
 // Helpers
