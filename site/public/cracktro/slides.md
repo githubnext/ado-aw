@@ -259,7 +259,7 @@ composition: juxtaposed, sequential
 animation: progressive-reveal
 devices: highlight, annotation, direct-labels
 
-### Schedules and slash commands set the factory's rhythm {#workflow-cadence}
+### Timer agents succeeded on 97% of 5,037 runs; command agents on 1% of 1,504 {#workflow-cadence}
 
 #### Notes
 
@@ -267,16 +267,38 @@ illustrative
 
 #### Summary
 
-Trigger cadence across the factory, from every 15 minutes to weekly, plus on-demand slash commands.
+Between 2026-03-06 and 2026-12-11 the 15 timer-only workflows, on clocks from every 4 hours to weekly, made 5,037 runs and 4,875 succeeded (97%). The command-only /plan, /scout and /risk agents made 1,504 runs, as many as an 8-hour clock, but only 14 succeeded (1%) and 1,128 were skipped; all of them predate the 2026-07-31 comment router, and none ran after it.
 
 #### Keywords
 
-schedule, cadence, slash commands, triggers
+schedule, cadence, slash commands, triggers, success rate, scatter, log scale, measured, show evidence
 
 #### Captions
 
-- The dial speeds are relative; the labels are the declared triggers.
-- Commands such as /review and /plan wait for a person.
+- If a timer explains who works hardest, what wakes the agents that have no timer at all?
+- Raw counts flatter the agents that wait for a typed command; once only completed work counts, almost all of their activity turns out to be noise.
+- So a clock is a promise of steady work, and what one of those working runs actually does is the next thing to follow.
+
+#### Steps
+
+- A scatter places the 15 timer-only workflows by declared schedule (log axis) and by runs; pr-sous-chef sits alone at 15 minutes with one cancelled run.
+- The command-only agents are parked off the axis: /plan and /scout at 752 runs each, /risk at 0.
+- Every dot drops to its successful runs: timers keep 4,875 of 5,037, commands fall to 14 of 1,504.
+- The release dates all command runs before the 2026-07-31 router; none ran after it.
+
+#### Reading
+
+[{"type":"text","text":"Between 2026-03-06 and 2026-12-11, the 15 gh-aw workflows triggered only by a schedule made 5,037 runs, and 4,875 of them succeeded (97%). The three workflows triggered only by a slash command made 1,504 runs (/plan 752, /scout 752, /risk 0), but only 14 succeeded (1%) and 1,128 were skipped. All of those command runs predate the central comment router added on 2026-07-31; since then /plan, /scout and /risk have not run. pr-sous-chef, declared every 15 minutes, ran once (cancelled) and is disabled."},{"type":"table","caption":"Declared trigger, runs and successful runs per workflow, githubnext/ado-aw, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Workflow","Declared trigger","Runs","Successful runs"],"rows":[["doc-freshness-check","every 4h","1,261","1,204"],["ado-task-ir-contributor","every 4h","102","100"],["frontmatter-aligner","every 6 hours","870","868"],["clippy-fixer","every 8h","665","648"],["docs-writer","every 8h","661","645"],["test-reducer","every 12h","414","407"],["issue-arborist","daily","164","159"],["update-awf-version","daily around 11:00","269","262"],["bash-lint-auditor","daily on weekdays","161","144"],["cyclomatic-complexity-reducer","daily on weekdays","179","166"],["red-team-security","every 2 days","124","121"],["test-gap-finder","weekly on monday","91","75"],["update-copilot-models","weekly on monday","28","28"],["stale-bot-issue-janitor","weekly","24","24"],["deps-notes-consolidator","weekly","24","24"],["Timer-only total (15)","schedule","5,037","4,875"],["issue-plan-maker","/plan","752","14"],["scout-command","/scout","752","0"],["risk","/risk","0","0"],["Command-only total (3)","slash command","1,504","14"],["pr-sous-chef","every 15m and /souschef (disabled)","1","0"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: correlation, comparison
+narrative-pattern: contrast, reveal
+techniques: scatter-plot, custom:drop-to-success
+composition: single
+animation: progressive-reveal, staged-transition
+devices: highlight, annotation, direct-labels, reference-line, evidence-drill
 
 ### Every run hands off between the same three lanes {#one-run}
 
