@@ -863,24 +863,42 @@ operations, measured, band
 
 slide-type: header
 
-### The sous chef keeps open pull requests moving {#pr-sous-chef}
-
-#### Notes
-
-illustrative
+### Built for 96 runs a day, the sous chef ran once in 133 days {#pr-sous-chef}
 
 #### Summary
 
-pr-sous-chef nudges @copilot on blocked PRs, resolves answered threads and refreshes branches every 15 minutes.
+pr-sous-chef was declared to run every 15 minutes, 12,768 slots in the 133 days since it was added on 2026-07-31, but it ran once, that run was cancelled, and the workflow is now disabled.
 
 #### Keywords
 
-sous chef, nudges, review threads
+sous chef, schedule, every 15 minutes, disabled, cancelled run, calendar heatmap
 
 #### Captions
 
-- Nudges are capped at four per run.
-- Answered threads get resolved; branches get refreshed.
+- So who watched the open pull requests?
+- On paper, a helper that wakes every quarter hour; in practice, almost nothing.
+- Unlike the next agent, which kept its clock.
+
+#### Steps
+
+- The first day's column fills: 96 fifteen-minute slots.
+- All 133 days fill: 12,768 declared slots.
+- Every slot fades except one red cell: the single run, cancelled, with 0 successful runs.
+- The calendar reads disabled: the workflow's state is disabled_manually.
+
+#### Reading
+
+[{"type":"text","text":"pr-sous-chef declares a schedule of every 15 minutes, 96 slots a day. In the 133 days from its addition on 2026-07-31 to 2026-12-11 that is 12,768 slots, yet it ran once (on 2026-07-31, a scheduled run that was cancelled) and none of its runs succeeded. Its workflow state is disabled_manually; the reason is not recorded."},{"type":"table","caption":"pr-sous-chef in githubnext/ado-aw, 2026-07-31 to 2026-12-11 (GitHub API, git log)","columns":["Metric","Value"],"rows":[["Declared schedule","every 15 minutes"],["Slots per day","96"],["Days since added","133"],["Declared slots","12,768"],["Runs","1 (schedule, cancelled)"],["Successful runs","0"],["Workflow state","disabled_manually"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, temporal
+narrative-pattern: reveal, contrast
+techniques: calendar-heatmap, big-number
+composition: single
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### A red team attacks the compiler every two days {#red-team}
 
