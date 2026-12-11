@@ -506,24 +506,42 @@ gardeners, measured, band
 
 slide-type: header
 
-### Triage labels every new issue from a fixed list {#triage-flow}
-
-#### Notes
-
-illustrative
+### Agents filed 184 issues and woke triage 0 times {#triage-flow}
 
 #### Summary
 
-issue-triage labels new and edited issues from a fixed allowlist and may add one comment.
+Since issue-triage began on 2026-07-01, people filed 89 issues and started 98 triage runs by opening or editing them; agents filed 184 issues and started none, so 489 of its 588 runs (83%) came from the 8-hour schedule.
 
 #### Keywords
 
-triage, labels, allowlist
+issue triage, labels, allowlist, triggers, schedule, GITHUB_TOKEN, measured
 
 #### Captions
 
-- Labels come only from an allowlist of fourteen.
-- The agent can comment once per run.
+- The first keeper is a labeller, and it is supposed to wake the moment an issue lands.
+- That holds for people. Agents file two of every three new issues, and their arrivals never ring the bell.
+- So triage mostly works by clock; spotting which issues belong together is a different job.
+
+#### Steps
+
+- Issues filed since triage began: 89 by people, 184 by agents.
+- People's opens and edits started 98 triage runs.
+- Agents' 184 issues started 0 runs.
+- The 8-hour schedule started 489 of the 588 runs, 83%.
+
+#### Reading
+
+[{"type":"text","text":"issue-triage labels issues from a fixed allowlist of fourteen labels and may add one comment. It starts on issue events (opened, reopened, edited), every 8 hours, or by hand. From its first run on 2026-07-01 to the 2026-12-11 snapshot, people filed 89 issues and agents filed 184. All 98 event-started runs were triggered by a person; agent-filed issues started none. The 8-hour schedule started 489 of the 588 runs (83%) and 1 was manual. GitHub documents that events made with a workflow's GITHUB_TOKEN do not start new workflow runs, which likely explains the zero; which run applied which label is not measured."},{"type":"table","caption":"issue-triage runs by trigger and issues filed, githubnext/ado-aw, 2026-07-01 to 2026-12-11 (GitHub API)","columns":["Source","Issues filed","Triage runs started"],"rows":[["People (issue opened, reopened or edited)","89","98"],["Agents (github-actions bot)","184","0"],["8-hour schedule","—","489"],["Manual dispatch","—","1"],["Total","273","588"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: contrast, reveal
+techniques: bar-chart, big-number
+composition: juxtaposed
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### The arborist grows related issues into trees {#issue-arborist}
 
