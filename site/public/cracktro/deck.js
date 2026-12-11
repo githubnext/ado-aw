@@ -346,7 +346,7 @@
       const pct = v => `${(100 * v / max).toFixed(2)}%`;
       return at(start, h("div", { class: "ct-meas", role: "figure", "aria-label": `${title}. Measured: ${source}` },
         h("header", {}, h("b", {}, title), h("span", {}, source)),
-        h("div", { class: "ct-bars", style: lw ? `--lw: ${lw}px` : null }, ...rows.map(r => h("div", { class: `ct-bar ${r.pk ? "pk" : ""}` },
+        h("div", { class: "ct-bars", ...(lw ? { style: `--lw: ${lw}px` } : {}) }, ...rows.map(r => h("div", { class: `ct-bar ${r.pk ? "pk" : ""}` },
           h("span", {}, r.label),
           h("span", { class: "tr" }, r.of != null ? h("i", { class: "of", style: `width: ${pct(r.of)}` }) : null, h("i", { class: "v", style: `width: ${pct(r.value)}` })),
           h("span", { class: "val" }, r.text ?? r.value.toLocaleString("en-US"))))),
