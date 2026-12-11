@@ -982,24 +982,43 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### Five guardrails repeat across every workflow {#guardrails}
-
-#### Notes
-
-illustrative
+### All 26 workflows carry the same five guardrails: 130 of 130 checks pass {#guardrails}
 
 #### Summary
 
-Five guardrails recur in every workflow: read-only tokens, capped outputs, detection, network allowlists and scoping.
+Read from the 26 compiled lock files, every workflow has all five guardrails: an agent job with no repository write scope, a network allowlist of 45 to 76 domains, a detection gate before writes, a max on every write and writes held in a separate job; per-run write budgets range from 1 to 85, median 2, and 11 workflows may write only once per run.
 
 #### Keywords
 
-guardrails, permissions, safe outputs, network
+guardrails, permissions, network allowlist, threat detection, safe outputs, write budget, matrix, heatmap
 
 #### Captions
 
-- Read-only tokens, capped outputs, detection, allowlists and scoping.
-- The same five ideas ado-aw compiles for Azure DevOps.
+- Nothing heroic holds that line; it is compiled in, the same way for every agent.
+- Not one exception anywhere, and the busiest write budget belongs to an agent that is switched off.
+- With the fences in place, what does the code inside them look like?
+
+#### Steps
+
+- Column one turns green: no agent job holds a repository write scope.
+- The allowlist and detection columns turn green: 45 to 76 domains, and a detection job before every write job.
+- The last two columns turn green: every write capped and held in its own job; 130 of 130 cells pass.
+- Every column dims except the write budget: the 11 budgets of 1 light up, and pr-sous-chef's 85 turns amber, marked disabled.
+- The guardrails never vary; only the budget does.
+
+#### Reading
+
+[{"type":"text","text":"The 26 compiled agentic workflows in githubnext/ado-aw (lock files at commit 164efbbf, 2026-12-11) all carry the same five guardrails, so 130 of 130 checks pass. The agent job holds no repository write scope (copilot-requests is model access); the network allowlist names 45 to 76 domains, median 52; a detection job gates the safe-outputs job; every one of the 47 write tools has a max; and write permissions sit only in the separate safe-outputs job. Per-run write budgets, the sum of every max, run from 1 to 85, median 2: 11 workflows may write once per run, and the widest budget, 85, belongs to pr-sous-chef, which is disabled. These are compiled settings, not observed runtime behaviour."},{"type":"table","caption":"Guardrails in 26 compiled workflows, githubnext/ado-aw @164efbbf, 2026-12-11 (.lock.yml)","columns":["Guardrail","Workflows passing","Detail"],"rows":[["Agent job has no repository write scope","26 of 26","copilot-requests: write only"],["Network allowlist","26 of 26","45 to 76 domains, median 52"],["Detection job gates writes","26 of 26","safe_outputs needs detection"],["Every write type capped","26 of 26","47 write tools; budget 1 to 85, median 2"],["Writes in a separate job","26 of 26","safe_outputs holds the write scopes"],["Write budget of 1","11 of 26","one write per run"],["Widest write budget","85","pr-sous-chef, disabled"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: accumulation, reveal
+techniques: heatmap, table, big-number
+composition: juxtaposed
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Agents: 76% of commits {#band-repo}
 
