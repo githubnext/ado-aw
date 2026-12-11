@@ -378,7 +378,7 @@ reviewers, measured, band
 #### Captions
 
 - Every change in this repository gets read by machines before a person looks.
-- One reviewer re-runs on every push, so it carries far more load than its siblings.
+- Two reviewers re-run on every push, so they carry far more load than their siblings.
 - Is that load spent where it matters?
 
 #### Visualization
