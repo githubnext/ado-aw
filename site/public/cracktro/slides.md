@@ -4,7 +4,26 @@ The ado-aw deck: every slide is ILLUSTRATIVE. The runtime generates each band he
 here too. Each slide has a unique stable Id, Summary, Keywords and at least two caption turns. A docs build
 refreshes captions.js after changes to this list.
 
-### ado-aw's own 26 agents opened 62% of its pull requests {#title}
+### ado-aw compiles agents into safe Azure DevOps pipelines {#title}
+
+#### Notes
+
+illustrative
+
+#### Summary
+
+Title: ado-aw compiles natural-language agents into safe Azure DevOps pipelines; its own 26 agent workflows have run 8,123 times maintaining the compiler.
+
+#### Keywords
+
+ado-aw, Azure DevOps, agentic workflows, compiler
+
+#### Captions
+
+- ado-aw turns a markdown file into a three-stage Azure DevOps pipeline.
+- Twenty-six of its own agent workflows, eight thousand runs so far, maintain the compiler itself.
+
+### ado-aw's own 26 agents opened 62% of its pull requests {#agent-share}
 
 #### Notes
 
