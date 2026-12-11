@@ -472,24 +472,35 @@ composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### The auditor shellchecks the bash the compiler emits {#bash-lint-auditor}
-
-#### Notes
-
-illustrative
+### The auditor speaks rarely: 22 PRs from 161 runs, every one merged {#bash-lint-auditor}
 
 #### Summary
 
-bash-lint-auditor shellchecks compiled bash steps each weekday and lands at most one fix PR.
+bash-lint-auditor ran 161 times and opened only 22 pull requests, and all 22 merged: it proposes a fix only when it finds a real one and waits while its last PR is open.
 
 #### Keywords
 
-shellcheck, bash, generated shell
+shellcheck, generated shell, restraint, merge rate, unit chart
 
 #### Captions
 
-- Shellcheck reads the compiled bash.
-- Fixes go into the generator, as one PR.
+- So what does an agent look like when nearly everything it offers lands?
+- Most days it finds nothing worth fixing, so it says nothing.
+- That silence is why the next pair can trade tests without flooding the queue.
+
+#### Reading
+
+[{"type":"text","text":"Restraint pays: bash-lint-auditor opened 22 pull requests from 161 runs, and every one merged."},{"type":"table","caption":"bash-lint-auditor in githubnext/ado-aw, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Metric","Value"],"rows":[["Runs",161],["Succeeded",144],["PRs opened",22],["PRs merged",22],["Runs per PR","≈7.3"],["Merged share","100%"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: reveal, contextualization
+techniques: unit-chart, big-number
+composition: single
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### One agent adds tests while another removes them {#tests-pair}
 
