@@ -154,7 +154,7 @@ composition: sequential, juxtaposed
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels
 
-### Four commands take an idea to a running pipeline {#authoring-lifecycle}
+### Five commands run the whole loop, and compile answers in under 100 ms {#authoring-lifecycle}
 
 #### Notes
 
@@ -162,16 +162,41 @@ illustrative
 
 #### Summary
 
-The ado-aw CLI covers the whole lifecycle: init, compile, enable, run and audit.
+One ado-aw CLI carries an agent through its whole lifecycle (init, compile, enable, run, audit), and the step an author repeats, compile, takes 92–98 ms on every bundled example: the 1,785-line azure-devops-mcp pipeline costs only 6 ms more than the 1,048-line sample.
 
 #### Keywords
 
-init, compile, enable, run, audit
+init, compile, enable, run, audit, inner loop, compile time, measured
 
 #### Captions
 
-- init adds the authoring agent; compile writes the pipeline.
-- enable, run and audit operate it from the same CLI.
+- So much safety sounds like ceremony, so what does an author actually go through to ship one of these?
+- Less than you would think: a single tool handles everything from the empty repository to the post-mortem, and the step repeated all day finishes before your finger leaves the key.
+- With a loop that cheap, it becomes reasonable to let agents maintain the project themselves, and this repository does exactly that.
+
+#### Steps
+
+- A terminal runs init, which adds the authoring agent and skill.
+- compile writes the lock file: 1,785 lines in 98 ms.
+- enable and run register the definition and queue a build.
+- audit brings the run back as per-stage data.
+- A measured bar chart replaces the terminal: compile time for four examples against a 100 ms track.
+- The azure-devops-mcp row lights up at 98 ms, the largest pipeline.
+- The release line states the edit-compile loop stays under 0.1 s.
+
+#### Reading
+
+[{"type":"text","text":"The ado-aw CLI covers the whole lifecycle: init adds an authoring agent and skill, compile turns the markdown into a pipeline, enable and run register and queue it in Azure DevOps, and audit downloads the run's artifacts for analysis. Compile is the step an author repeats; with ado-aw v0.54.0 it took 92 to 98 ms on all four bundled examples, and the largest pipeline (1,785 lines, 1.7 times the smallest) cost only 6 ms more than the smallest."},{"type":"table","caption":"Bundled examples compiled by ado-aw v0.54.0 on 2026-12-11 (darwin-arm64, mean of 5 runs)","columns":["Example","Markdown lines","Pipeline lines","Compile time"],"rows":[["sample-agent",22,"1,048","92 ms"],["lean-verifier",39,"1,325","94 ms"],["dogfood-failure-reporter",51,"1,667","96 ms"],["azure-devops-mcp",45,"1,785","98 ms"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, flow
+narrative-pattern: journey, reveal
+techniques: bar-chart, custom:terminal-session
+composition: sequential, juxtaposed
+animation: progressive-reveal, staged-transition
+devices: highlight, annotation, direct-labels, reference-line
 
 ### Agents opened 1,145 PRs {#band-factory}
 
