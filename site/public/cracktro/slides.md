@@ -419,7 +419,7 @@ devices: annotation, highlight, direct-labels, evidence-drill
 
 #### Notes
 
-Data: measured counts from factory-metrics.md; mechanism illustrative (the routing table and the one-comment cap come from workflow sources, not run logs).
+illustrative
 
 #### Summary
 
