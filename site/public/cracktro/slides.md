@@ -415,24 +415,39 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### /risk weighs a pull request for breaking change {#risk-verdict}
+### The comment router ran 1,830 times and called /risk 0 times {#risk-verdict}
 
 #### Notes
 
-illustrative
+Data: measured counts from factory-metrics.md; mechanism illustrative (the routing table and the one-comment cap come from workflow sources, not run logs).
 
 #### Summary
 
-/risk is an on-demand breaking-change assessment that posts one verdict comment.
+/risk is routed like /review and capped at one verdict comment, yet since the central comment router arrived on 2026-07-31 it has dispatched review-rust 68 times and /risk, /plan and /scout never; /risk has 0 runs in the whole window.
 
 #### Keywords
 
-/risk, breaking change, verdict
+/risk, breaking change, verdict, slash command, comment router, agentic_commands, on demand, bar chart
 
 #### Captions
 
-- A person asks; the agent answers once.
-- The transcript is illustrative; the single-comment cap is real.
+- So if no reviewer may approve, who gives the verdict? There is a command built for exactly that.
+- Every comment passes the same switchboard, so its log shows which commands people actually type.
+- An assessor that waits to be asked costs nothing, and says nothing; the next agent does not wait.
+
+#### Reading
+
+[{"type":"text","text":"The central comment router (agentic_commands.yml) ran 1,830 times between 2026-07-31 and 2026-12-11, and 1,339 of those runs succeeded. In that period it dispatched review-rust for /review 68 times and dispatched /plan, /scout and /risk 0 times. The /risk breaking-change assessor, limited to one verdict comment, has 0 runs across the full 2026-03-06 to 2026-12-11 window."},{"type":"table","caption":"Workflow runs dispatched by the comment router, githubnext/ado-aw, 2026-07-31 to 2026-12-11 (GitHub API)","columns":["Command","Dispatched workflow","Router dispatches"],"rows":[["/review","review-rust",68],["/plan","issue-plan-maker",0],["/scout","scout-command",0],["/risk","risk",0]]},{"type":"table","caption":"Router runs, 2026-07-31 to 2026-12-11","columns":["Workflow","Runs","Succeeded"],"rows":[["agentic_commands.yml","1,830","1,339"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: flow, comparison
+narrative-pattern: reveal, contrast
+techniques: flow-diagram, big-number, bar-chart
+composition: single
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Prompt changes get a quiet, advisory review {#prompt-evaluator}
 
