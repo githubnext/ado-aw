@@ -635,24 +635,42 @@ improvers, measured, band
 
 slide-type: header
 
-### Clippy-fixer turns warnings into one small PR {#clippy-fixer}
-
-#### Notes
-
-illustrative
+### Clippy-fixer opened 25 PRs in its first 15 days, then 14 in 581 runs {#clippy-fixer}
 
 #### Summary
 
-clippy-fixer runs cargo clippy every 8 hours and proposes at most one fix PR.
+clippy-fixer runs about 90 times a month; it opened 25 PRs in its first 15 days (24 merged), then only 14 across the next 581 runs, none since 6 October. Its PRs are tiny: median 18 lines in 1 file.
 
 #### Keywords
 
-clippy, lint, Rust, pull request
+clippy, lint, Rust, pull request, backlog, measured
 
 #### Captions
 
-- Clippy runs on a schedule.
-- The fixes arrive as a single pull request.
+- One answer: some fixers simply run out of work.
+- The schedule never slows, but once the early backlog was gone, the proposals all but dried up.
+- A quiet lint fixer is a sign the gate is doing its job; reshaping logic is a different kind of work.
+
+#### Steps
+
+- Runs: steady, about 90 a month.
+- May: 25 pull requests in 15 days.
+- June to December: 581 runs, 14 pull requests.
+- Each one small, and most merged.
+
+#### Reading
+
+[{"type":"text","text":"clippy-fixer ran 665 times between its first run on 2026-05-17 and 2026-12-11, at about 90 runs a month. It opened 25 pull requests in May (24 merged), then 14 across the 581 runs from June on, one per 41 runs; the last opened on 2026-10-06. The median pull request changed 18 lines in 1 file, and 32 of 39 merged. The workflow also exits early while its own pull request is open, so not every quiet run was a clean one."},{"type":"table","caption":"clippy-fixer runs and pull requests per month (GitHub API, githubnext/ado-aw; May from the 17th, December to the 11th)","columns":["Month","Runs","PRs opened","PRs merged"],"rows":[["May",84,25,24],["Jun",90,4,4],["Jul",93,7,3],["Aug",93,2,1],["Sep",90,0,0],["Oct",93,1,0],["Nov",90,0,0],["Dec",32,0,0],["Total",665,39,32]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: temporal, comparison
+narrative-pattern: contrast, reveal
+techniques: bar-chart, small-multiples
+composition: sequential
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### The reducer straightens code daily, yet only 43% of its PRs merge {#complexity-reducer}
 
