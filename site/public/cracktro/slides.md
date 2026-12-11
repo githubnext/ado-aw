@@ -611,7 +611,7 @@ composition: juxtaposed
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### Two weekly janitors sweep bot-filed duplicates {#backlog-janitors}
+### Bots filed 271 reports; just 6 are still open {#backlog-janitors}
 
 #### Notes
 
@@ -619,16 +619,36 @@ illustrative
 
 #### Summary
 
-stale-bot-issue-janitor and deps-notes-consolidator close superseded bot issues weekly, keeping canonical ones.
+Agents that file failure reports and release notes are paired with weekly janitors scoped by title prefix, so superseded reports close as not planned and only the current ones stay open.
 
 #### Keywords
 
-janitor, duplicates, consolidation
+stale-bot-issue-janitor, deps-notes-consolidator, close-issue, not planned, title prefix, duplicates, backlog hygiene
 
 #### Captions
 
-- Bots file duplicates; janitors close them.
-- Title prefixes fence what each janitor may touch.
+- Asking for a plan or a history adds one comment; what about the agents that file a new issue every time something fails?
+- Left alone, those reports would bury the backlog, yet almost none of them is still open today.
+- And the agents that open pull requests instead? The next band follows six improvers and how many of their changes land.
+
+#### Steps
+
+- The superseded reports dim; only the open issues stay lit.
+- The open issues are named: two rolling [aw] trackers, one recent report and one notes issue per dependency.
+
+#### Reading
+
+[{"type":"text","text":"Between 2026-03-06 and 2026-12-11 agents filed 211 [aw] failure reports and 60 [deps-release-notes] issues, 271 in all. On 2026-12-11, 239 of them (88%) were closed as not planned, 26 closed as completed and 6 were open: the [aw] Detection Runs and No-Op Runs trackers, one recent Test Gap Finder report, and exactly one release-notes issue each for awf, copilot-cli and mcpg. The other 153 agent issues were mostly completed (131) and only 2 closed as not planned. stale-bot-issue-janitor and deps-notes-consolidator each ran 24 times from 2026-07-02, all successful; they may close prefixed issues as not planned (at most 40 and 60 per run), but who closed each issue is not measured."},{"type":"table","caption":"Agent-filed issues by close reason, githubnext/ado-aw, 2026-03-06 to 2026-12-11, snapshot 2026-12-11 (GitHub API)","columns":["Issue family","Filed","Closed not planned","Closed completed","Open"],"rows":[["[aw] failure reports",211,184,24,3],["[deps-release-notes]",60,55,2,3],["All other agent issues",153,2,131,20],["Total",424,241,157,26]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: transformation, contrast
+techniques: unit-chart, bar-chart
+composition: sequential
+animation: staged-transition, progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Improvers merged 272 PRs {#band-improvers}
 
