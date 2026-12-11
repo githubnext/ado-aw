@@ -560,7 +560,7 @@ composition: juxtaposed, sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### The IR contributor types one ADO task at a time {#task-ir-contributor}
+### One typed ADO task per PR: 54 of 56 merged, twice the agent average {#task-ir-contributor}
 
 #### Notes
 
@@ -568,16 +568,31 @@ illustrative
 
 #### Summary
 
-ado-task-ir-contributor adds typed IR builders for Azure DevOps tasks every 4 hours, one PR at a time.
+ado-task-ir-contributor turns one Azure DevOps task into a typed Rust builder every 4 hours; over 102 runs it opened 56 PRs and 54 merged (96%), against 49% for all agentic workflows and 93% for the maintainer.
 
 #### Keywords
 
-typed IR, ADO tasks, builders
+typed IR, ADO tasks, builders, merge rate, specification
 
 #### Captions
 
-- One uncovered task per run.
-- Docs in, typed Rust out.
+- If adding tests by hand was the hard sell, what does an agent that only transcribes documentation earn?
+- A spelling mistake in a task input sails through as plain text; a builder with closed fields refuses it, and reviewers almost never turned one away.
+- A fixed spec made acceptance easy; the keepers next chase specs that change every week.
+
+#### Reading
+
+[{"type":"text","text":"ado-task-ir-contributor ran 102 times (100 successful) and opened 56 pull requests, of which 54 merged (96%). Across all 26 agentic workflows, 563 of 1,145 pull requests merged (49%); the maintainer's own pull requests merged 275 of 297 times (93%) and the Copilot coding agent's 212 of 243 (87%). Why the 2 unmerged builder PRs were left open or closed is not measured, and merging does not establish that every builder is complete."},{"type":"table","caption":"Pull requests opened and merged by author (GitHub API, githubnext/ado-aw, 2026-03-06 to 2026-12-11)","columns":["Author","PRs opened","PRs merged","Merged share"],"rows":[["ado-task-ir-contributor",56,54,"96%"],["maintainer",297,275,"93%"],["Copilot coding agent",243,212,"87%"],["all agentic workflows",1145,563,"49%"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: transformation, contrast
+techniques: code-listing, bar-chart
+composition: juxtaposed, sequential
+animation: staged-transition, progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Keepers opened 760 PRs {#band-upstream}
 
