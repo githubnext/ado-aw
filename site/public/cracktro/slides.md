@@ -763,7 +763,7 @@ composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### The aligner compares two schemas and files the difference {#frontmatter-aligner}
+### One open issue has gated 869 of 870 aligner runs {#frontmatter-aligner}
 
 #### Notes
 
@@ -771,16 +771,37 @@ illustrative
 
 #### Summary
 
-frontmatter-aligner compares ado-aw and gh-aw schemas every 6 hours and files one alignment issue.
+A skip-if-match gate stops a scheduled agent from filing duplicate issues, but while its one issue stays open the agent never runs again, so the comparison it was built to repeat waits on a person closing that issue.
 
 #### Keywords
 
-schema, alignment, gh-aw
+frontmatter-aligner, skip-if-match, schema drift, gh-aw, deduplication, scheduled workflow, unit chart, open issue
 
 #### Captions
 
-- One field, traced across three panels.
-- No new issue while one is still open.
+- A version bump gets replaced when a newer one lands; a schema report has nothing to replace it, so it just sits.
+- Its gate looks for its own open issue before the agent starts, which keeps the tracker clean but also means the comparison it exists to repeat stops until a person answers.
+- Report once and wait only works if someone ends the wait; the docs have the opposite setup, two writers split by audience.
+
+#### Steps
+
+- The first square lights up: run 1 reached the agent and filed issue 451.
+- The other 869 squares turn grey: each of those runs stopped at the skip-if-match gate.
+- A card notes that issue 451 is still open after 217 days, so the schemas have not been compared again.
+
+#### Reading
+
+[{"type":"text","text":"frontmatter-aligner runs every 6 hours and first searches for an open issue labelled frontmatter-alignment. Of its 870 runs (the second-most of the 26 agentic workflows, after doc-freshness-check's 1,261), the agent job ran once: the first run, on 2026-05-08, filed issue 451 proposing six FrontMatter fields to align with gh-aw. Every later run matched that open issue and skipped the agent. Issue 451 was still open at the 2026-12-11 snapshot, 217 days later. Schema drift since May is not measured."},{"type":"table","caption":"frontmatter-aligner runs (GitHub API runs and jobs, githubnext/ado-aw, 2026-03-06 to 2026-12-11)","columns":["Measure","Value"],"rows":[["Workflow runs",870],["Runs where the agent job ran",1],["Runs where the agent job was skipped",869],["Issues filed",1],["Pull requests opened",0],["Days issue 451 has been open",217]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, ranking
+narrative-pattern: reveal, contrast
+techniques: unit-chart, custom:gated-run-grid
+composition: sequential
+animation: staged-transition, progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Two doc agents, one pace: an accepted change every 6 to 7 runs {#docs-pair}
 
