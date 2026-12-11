@@ -66,6 +66,36 @@ window.CracktroDeck.slide({
       kicker: ["githubnext/ado-aw", "Call to action"],
       title: ["Agents landed ", k.em("563 of 1,145"), " PRs; start yours with three commands"],
       lede: "The factory's agents propose more than people do and merge less often. The three-job split keeps that cheap: the agent proposes, and only a later job holds the write token.",
+      ev: [
+        window.CracktroDeck.evidence({
+          "kind": "yaml",
+          "title": "The agent reads; it only proposes the PR",
+          "file": ".github/workflows/clippy-fixer.md",
+          "lines": [
+            "permissions:",
+            "  contents: read",
+            "  pull-requests: read",
+            "  issues: read",
+            "  copilot-requests: write",
+            "tools:",
+            "  github:",
+            "    toolsets: [default]",
+            "  bash: [\"*\"]",
+            "  cache-memory: true",
+            "network:",
+            "  allowed: [defaults, rust, dev.azure.com, learn.microsoft.com]",
+            "safe-outputs:",
+            "  threat-detection:",
+            "    max-ai-credits: -1",
+            "  create-pull-request:",
+            "    max: 1"
+          ],
+          "first": 5,
+          "mark": [6, 7, 20, 21],
+          "note": "Every agentic PR counted here was a proposal like this one: read-only permissions for the agent, one create-pull-request applied by a later job after threat detection. Merge counts: GitHub API, githubnext/ado-aw, 2026-03-06→12-11.",
+          "href": "https://github.com/githubnext/ado-aw/blob/21f7578fa4aef759bf5136a0b5584194634e9409/.github/workflows/clippy-fixer.md?plain=1#L5-L21"
+        })
+      ],
       body,
       notes: "What: The agents' merge rate against the Copilot coding agent's and the maintainer's, then the three commands that start your own.\nWhy: Close on the honest number. Agents miss more often, and that is affordable only because every miss was a proposal behind the same three-job split.\nWhen: Last slide, after the authorship split; end on the commands.\nData: measured counts from factory-metrics.md; mechanism illustrative.",
     });

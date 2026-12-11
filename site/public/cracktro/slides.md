@@ -38,6 +38,16 @@ composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels
 
+#### Rank
+
+total: 87.9
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 2, memorability 3
+fingerprint: af8eb473c888
+rubric: 1
+ranked: 2026-12-11
+why: Measured 62% headline over the markdown→pipeline morph
+fix: Add a Show-evidence button for the 62% so the title is checkable; title unchanged
+
 ### One file, three guarded jobs {#band-product}
 
 #### Summary
@@ -57,6 +67,16 @@ the compiler, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: 7259bad74410
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: overview-to-detail header; keep, tighten tile labels
 
 ### A 45-line agent file compiles to 1,785 pipeline lines {#what-is-ado-aw}
 
@@ -91,6 +111,16 @@ techniques: code-listing, bar-chart
 composition: juxtaposed, sequential
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: b8d426b8f739
+rubric: 1
+ranked: 2026-12-11
+why: 45 vs 1,785 lines nested as a bright track: the compiler's leverage in one bar
+fix: Keep
 
 ### Writes run last, in the smallest job: 9 to 13 steps, no model {#three-stages}
 
@@ -134,6 +164,16 @@ composition: juxtaposed, sequential
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: ce072540fd64
+rubric: 1
+ranked: 2026-12-11
+why: Steps per job bar puts the write job last and smallest
+fix: Cut lede words (162 on final frame)
+
 ### 0 of 6 write-token references reach a job that runs a model {#credential-boundary}
 
 #### Notes
@@ -176,6 +216,16 @@ techniques: bar-chart, custom:boundary-map
 composition: sequential, juxtaposed
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: da2701f95638
+rubric: 1
+ranked: 2026-12-11
+why: Six write-token refs, all in the model-free job
+fix: Keep
 
 ### Five commands run the whole loop, and compile answers in under 100 ms {#authoring-lifecycle}
 
@@ -221,6 +271,16 @@ composition: sequential, juxtaposed
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels, reference-line
 
+#### Rank
+
+total: 83.3
+scores: thesis 2, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: 8b2df3abd1fe
+rubric: 1
+ranked: 2026-12-11
+why: Title carries two messages (five commands + compile speed)
+fix: Split the thesis: 'Compile answers in under 100 ms, so the loop stays local'
+
 ### Agents opened 1,145 PRs {#band-factory}
 
 #### Summary
@@ -240,6 +300,16 @@ the factory, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: f42e88da9474
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: Rephrase tile label 'One run runs → PRs and issues → merged'
 
 ### Seven reviewers lead the roster, but five keepers ran 3× their runs {#workflow-inventory}
 
@@ -282,6 +352,16 @@ composition: juxtaposed, sequential
 animation: progressive-reveal
 devices: highlight, annotation, direct-labels
 
+#### Rank
+
+total: 83.3
+scores: thesis 3, arc 2, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: c2fd875e706f
+rubric: 1
+ranked: 2026-12-11
+why: Roster-vs-runs contrast; only 3 steps, grouping illustrative
+fix: Add a peak step isolating the 3× keepers
+
 ### Timer agents succeeded on 97% of 5,037 runs; command agents on 1% of 1,504 {#workflow-cadence}
 
 #### Notes
@@ -322,6 +402,16 @@ techniques: scatter-plot, custom:drop-to-success
 composition: single
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels, reference-line, evidence-drill
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 32ca8d89dbc6
+rubric: 1
+ranked: 2026-12-11
+why: Declared clock vs runs scatter; 97% vs 1% lands
+fix: Keep
 
 ### 8,123 runs opened 1,569 PRs and issues: about one for every five runs {#one-run}
 
@@ -365,6 +455,16 @@ composition: sequential
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels, evidence-drill
 
+#### Rank
+
+total: 83.3
+scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: 27c0050685c5
+rubric: 1
+ranked: 2026-12-11
+why: Where runs end; lane labels illustrative
+fix: Use a single funnel bar so 1-in-5 reads by length
+
 ### Reviewers ran 943 times {#band-review}
 
 #### Summary
@@ -384,6 +484,16 @@ reviewers, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: 6d11548d31d2
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: Keep; name the peak reviewer in the subtitle
 
 ### Re-running on every push, review-rust ran 360 times; its ready-only siblings about 120 each {#review-fan-out}
 
@@ -414,6 +524,16 @@ techniques: bar-chart
 composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: b7201775f087
+rubric: 1
+ranked: 2026-12-11
+why: Trigger type, not code, sets reviewer load
+fix: Keep
 
 ### The comment router ran 1,830 times and called /risk 0 times {#risk-verdict}
 
@@ -448,6 +568,16 @@ techniques: flow-diagram, big-number, bar-chart
 composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 59b09f8f3e07
+rubric: 1
+ranked: 2026-12-11
+why: 1,830 router runs vs 0 /risk: a clean anomaly
+fix: Keep
 
 ### The evaluator posted 43 comments on 4 pull requests, then hid 39 of them {#prompt-evaluator}
 
@@ -486,6 +616,16 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 87.9
+scores: thesis 3, arc 3, focus 1, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 7639a050a0b4
+rubric: 1
+ranked: 2026-12-11
+why: 177 words on the final frame crowd the unit chart
+fix: Move per-PR prose into notes; keep the box grid
+
 ### Gardeners ran 800 times {#band-backlog}
 
 #### Summary
@@ -505,6 +645,16 @@ gardeners, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: bd38c3459002
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: Keep; disambiguate 'not planned' from triage's 184
 
 ### Agents filed 184 issues and woke triage 0 times {#triage-flow}
 
@@ -543,6 +693,16 @@ composition: juxtaposed
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 87.9
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 3, memorability 3
+fingerprint: 96703d4e0547
+rubric: 1
+ranked: 2026-12-11
+why: Title gives the 0 away at step 0; two columns use different scales
+fix: Reveal the 0 at the peak step; title unchanged
+
 ### Its 9 parent issues now hold 241 sub-issues {#issue-arborist}
 
 #### Notes
@@ -577,6 +737,16 @@ composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: 8a0eab1c2680
+rubric: 1
+ranked: 2026-12-11
+why: Tree then 9-row closed-of-total panel
+fix: Fill the empty stage right of the step-2 tree
+
 ### Of /plan's 14 successful runs, 11 came in its first four days; /scout had none {#plan-and-scout}
 
 #### Notes
@@ -610,6 +780,16 @@ techniques: stacked-bar, small-multiples
 composition: juxtaposed
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: 96dc32c7f6f4
+rubric: 1
+ranked: 2026-12-11
+why: Weekly outcome lanes; launch-week bracket is the peak
+fix: Keep
 
 ### Bots filed 271 reports; just 6 are still open {#backlog-janitors}
 
@@ -650,6 +830,16 @@ composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 6f75606fa4dc
+rubric: 1
+ranked: 2026-12-11
+why: Unit piles: 239 of 271 not planned
+fix: Keep
+
 ### Improvers merged 272 PRs {#band-improvers}
 
 #### Summary
@@ -669,6 +859,16 @@ improvers, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: 65346ebd841e
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: Keep
 
 ### Clippy-fixer opened 25 PRs in its first 15 days, then 14 in 581 runs {#clippy-fixer}
 
@@ -707,6 +907,16 @@ composition: sequential
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 86.4
+scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 2, memorability 3
+fingerprint: f5c5aa1e8ca0
+rubric: 1
+ranked: 2026-12-11
+why: Runs and PRs on separate scales
+fix: Keep; one-PR-per-41-runs bracket carries it
+
 ### The reducer straightens code daily, yet only 43% of its PRs merge {#complexity-reducer}
 
 #### Notes
@@ -741,6 +951,16 @@ composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: d908d993b2b0
+rubric: 1
+ranked: 2026-12-11
+why: Merged-of-opened ghost bars
+fix: Keep
+
 ### The auditor speaks rarely: 22 PRs from 161 runs, every one merged {#bash-lint-auditor}
 
 #### Summary
@@ -770,6 +990,16 @@ techniques: unit-chart, big-number
 composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 371043093376
+rubric: 1
+ranked: 2026-12-11
+why: One cell per run; 22 of 22 merged
+fix: Keep
 
 ### The test cutter lands 91% of its PRs; the adder lands as issues, not code {#tests-pair}
 
@@ -805,6 +1035,16 @@ composition: juxtaposed, sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: ecd193b5e977
+rubric: 1
+ranked: 2026-12-11
+why: Cutter vs adder contrast with the May 21 switch
+fix: Keep
+
 ### One typed ADO task per PR: 54 of 56 merged, twice the agent average {#task-ir-contributor}
 
 #### Notes
@@ -839,6 +1079,16 @@ composition: juxtaposed, sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: b0534a23d43d
+rubric: 1
+ranked: 2026-12-11
+why: 54/56 vs agent average baseline
+fix: Keep
+
 ### Keepers opened 760 PRs {#band-upstream}
 
 #### Summary
@@ -858,6 +1108,16 @@ keepers, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: a1770475e4d7
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: Keep
 
 ### The version updater opened 334 PRs, the most of any agent, yet only 21% merged {#awf-and-models}
 
@@ -892,6 +1152,16 @@ techniques: bar-chart, custom:superseded-chips
 composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: 036f5906c2dc
+rubric: 1
+ranked: 2026-12-11
+why: 334 PRs, 21% merged against the model updater
+fix: Keep
 
 ### One open issue has gated 869 of 870 aligner runs {#frontmatter-aligner}
 
@@ -932,6 +1202,16 @@ techniques: unit-chart, custom:gated-run-grid
 composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Rank
+
+total: 86.4
+scores: thesis 3, arc 2, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: 067fcb260760
+rubric: 1
+ranked: 2026-12-11
+why: 870 squares, one gate; only 3 steps
+fix: Add a step isolating the single agent run
 
 ### Two doc agents, one pace: an accepted change every 6 to 7 runs {#docs-pair}
 
@@ -974,6 +1254,16 @@ composition: juxtaposed
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, predict-reveal, evidence-drill
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: 0ec167401db1
+rubric: 1
+ranked: 2026-12-11
+why: Runs vs accepted changes on one scale
+fix: Keep
+
 ### Red team filed 16 issues {#band-ops}
 
 #### Summary
@@ -992,6 +1282,16 @@ operations, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: 7f1b1b91043a
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: Keep
 
 ### Built for 96 runs a day, the sous chef ran once in 133 days {#pr-sous-chef}
 
@@ -1029,6 +1329,16 @@ techniques: calendar-heatmap, big-number
 composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: df6bb60cb422
+rubric: 1
+ranked: 2026-12-11
+why: 96 slots a day, one cell lit
+fix: Keep
 
 ### Red-team findings close in a median 12 hours, but three have waited up to 189 days {#red-team}
 
@@ -1068,6 +1378,16 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: a5e464341ab1
+rubric: 1
+ranked: 2026-12-11
+why: Filed→closed rows; median vs tail
+fix: Keep
+
 ### All 26 workflows carry the same five guardrails: 130 of 130 checks pass {#guardrails}
 
 #### Summary
@@ -1106,6 +1426,16 @@ composition: juxtaposed
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
+#### Rank
+
+total: 84.8
+scores: thesis 3, arc 3, focus 1, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: ddde9254b3c3
+rubric: 1
+ranked: 2026-12-11
+why: 301 words and 26 dense rows on the final frame
+fix: Collapse rows to 5 guardrail columns × count; move budget detail to notes
+
 ### Agents: 76% of commits {#band-repo}
 
 #### Summary
@@ -1125,6 +1455,16 @@ repository, code size, tests, commits, measured, band
 #### Visualization
 
 slide-type: header
+
+#### Rank
+
+total: 81.8
+scores: thesis 3, arc 2, focus 3, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: 6636337c164b
+rubric: 1
+ranked: 2026-12-11
+why: Band claim with three sourced stats
+fix: Keep
 
 ### Rust writes 80% of 244,255 code lines {#repo-languages}
 
@@ -1155,6 +1495,16 @@ techniques: code-listing, bar-chart
 composition: sequential
 animation: progressive-reveal
 devices: highlight, annotation, direct-labels, evidence-drill
+
+#### Rank
+
+total: 83.3
+scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: e0d8649d12e2
+rubric: 1
+ranked: 2026-12-11
+why: Language bars; expected result, little surprise
+fix: Contrast with test lines to add tension
 
 ### Half the compiler lives in src/compile: 88,871 lines {#repo-modules}
 
@@ -1190,6 +1540,16 @@ composition: sequential
 animation: progressive-reveal
 devices: highlight, annotation, direct-labels, evidence-drill
 
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: 58399d7160af
+rubric: 1
+ranked: 2026-12-11
+why: Two modules hold 71%
+fix: Keep
+
 ### 5,028 tests guard the tree; 69% sit inline {#repo-tests}
 
 #### Notes
@@ -1224,6 +1584,16 @@ composition: sequential
 animation: progressive-reveal
 devices: highlight, annotation, perspective, direct-labels, evidence-drill
 
+#### Rank
+
+total: 83.3
+scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 2, memorability 2
+fingerprint: ca13cf897e3a
+rubric: 1
+ranked: 2026-12-11
+why: Count bars; inline share is the only turn
+fix: Use a part-to-whole bar for 69% inline
+
 ### Agents and bots wrote 893 of 1,177 commits {#repo-authors}
 
 #### Summary
@@ -1253,6 +1623,16 @@ techniques: code-listing, bar-chart
 composition: sequential
 animation: progressive-reveal
 devices: highlight, annotation, direct-labels, evidence-drill
+
+#### Rank
+
+total: 92.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 3
+fingerprint: f642bc52e3bd
+rubric: 1
+ranked: 2026-12-11
+why: 893 of 1,177 by agents and bots
+fix: Keep
 
 ### Agents landed 563 of 1,145 PRs; start yours with three commands {#finale}
 
@@ -1287,3 +1667,13 @@ techniques: bar-chart, flow-diagram
 composition: sequential
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels
+
+#### Rank
+
+total: 89.4
+scores: thesis 3, arc 3, focus 2, encoding 3, evidence 3, voice 2, memorability 2
+fingerprint: b0b9f0b8ddf7
+rubric: 1
+ranked: 2026-12-11
+why: Merge-rate comparison then three commands
+fix: Replay the title morph in the CTA
