@@ -24,6 +24,10 @@ ado-aw, Azure DevOps, agentic workflows, compiler, pull requests
 - Its maintainers trust that shape enough to let agents open most of their own pull requests.
 - First, what happens to that one file when you compile it.
 
+#### Reading
+
+[{"type":"text","text":"One markdown agent compiles into three jobs: Agent, Detection and SafeOutputs. Across 2026-03-06 to 2026-12-11, the repository's 26 agentic workflows ran 8,123 times and opened 62% of its pull requests."},{"type":"table","caption":"Pull requests opened in githubnext/ado-aw, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Author","Opened","Merged"],"rows":[["Agentic workflows",1145,563],["Maintainer",297,275],["Copilot coding agent",243,212],["Release and dependabot",162,"—"]]}]
+
 #### Visualization
 
 slide-type: data
