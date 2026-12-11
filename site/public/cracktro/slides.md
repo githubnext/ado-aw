@@ -92,7 +92,7 @@ composition: juxtaposed, sequential
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels
 
-### Three stages keep writes away from the agent {#three-stages}
+### Writes run last, in the smallest job: 9 to 13 steps, no model {#three-stages}
 
 #### Notes
 
@@ -100,16 +100,39 @@ illustrative
 
 #### Summary
 
-Every compiled pipeline runs Agent, Detection and SafeOutputs jobs; only the last one can write.
+Every compiled pipeline runs Agent, Detection and SafeOutputs jobs in order; across the four bundled examples the Agent job takes 22 to 35 steps, Detection is always 16, and SafeOutputs, the only job that writes and the one that runs no model, is the smallest at 9 to 13.
 
 #### Keywords
 
-agent, detection, safe outputs, stages
+agent, detection, safe outputs, stages, threat detection, graph dump, job size, measured
 
 #### Captions
 
-- Stage one proposes; it never holds a write token.
-- Stage two inspects the proposals, and stage three applies only what survives.
+- So that file turns into a big pipeline. Where in all that generated YAML does anything actually get changed?
+- Only at the very end, and in the smallest piece of it: fewer than half the steps of the agent's job, with no model anywhere near it.
+- Small enough to review in a sitting. But the agent still has to read Azure DevOps somehow, so where does its credential live?
+
+#### Steps
+
+- Two illustrative proposals travel the track: one reaches SafeOutputs, the other stops at Detection with a cross.
+- Agent job bars appear for the four examples: 22, 31, 35 and 34 steps.
+- Detection bars appear, all the same length: 16 steps in every example.
+- SafeOutputs bars light in the accent: 9, 13, 10 and 9 steps, and the SafeOutputs header lights up.
+- The closing line appears: review the steps that can write, not the ones that think.
+
+#### Reading
+
+[{"type":"text","text":"In all four bundled examples compiled by ado-aw v0.54.0, SafeOutputs, the only job that writes and the only one of the three that runs no model, is the smallest: 9 to 13 steps, under half of the Agent job's 22 to 35. Detection runs the same 16 steps in every example. Step counts measure pipeline size, not how often Detection rejects a proposal."},{"type":"table","caption":"Steps per job, bundled examples, ado-aw v0.54.0 graph dump, 2026-12-11","columns":["Example","Agent","Detection","SafeOutputs","SafeOutputs as share of Agent"],"rows":[["sample-agent",22,16,9,"41%"],["lean-verifier",31,16,13,"42%"],["azure-devops-mcp",35,16,10,"29%"],["dogfood-failure-reporter",34,16,9,"26%"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: reveal, contrast
+techniques: small-multiples, bar-chart, custom:pipeline-track
+composition: juxtaposed, sequential
+animation: progressive-reveal, staged-transition
+devices: highlight, annotation, direct-labels
 
 ### 0 of 6 write-token references reach a job that runs a model {#credential-boundary}
 
