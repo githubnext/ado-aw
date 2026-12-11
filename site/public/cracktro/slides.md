@@ -502,7 +502,7 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### One agent adds tests while another removes them {#tests-pair}
+### The test cutter lands 91% of its PRs; the adder lands as issues, not code {#tests-pair}
 
 #### Notes
 
@@ -510,16 +510,31 @@ illustrative
 
 #### Summary
 
-test-gap-finder adds missing tests weekly; test-reducer removes redundant ones every 12 hours.
+test-reducer cuts duplicate tests every 12 hours and merged 105 of its 115 PRs (91%); test-gap-finder adds missing tests weekly, and its 19 issues closed as completed 18 times while only 6 of its 15 PRs merged.
 
 #### Keywords
 
-tests, coverage, duplication
+tests, duplication, coverage, merge rate, issues versus pull requests
 
 #### Captions
 
-- The left column adds; the right column strikes out.
-- Both open at most one PR per run.
+- Shellcheck fixes all landed; does that hold when two agents edit the suite itself, in opposite directions?
+- Deletion is the easy sell, and the agent that adds coverage was trusted more as a reporter than as an author.
+- So the next agent writes new code another way: from the documentation, one typed task at a time.
+
+#### Reading
+
+[{"type":"text","text":"test-reducer ran 414 times and opened 115 PRs, of which 105 merged (91%). test-gap-finder ran 91 times: it filed 19 issues until it switched to pull requests on 2026-05-21, and 18 of those issues closed as completed (95%), while only 6 of its 15 PRs merged (40%). Who closed the issues and why 9 gap PRs stayed unmerged are not measured."},{"type":"table","caption":"Test agents' runs, pull requests and issues (GitHub API, githubnext/ado-aw, 2026-03-06 to 2026-12-11)","columns":["Workflow","Runs","PRs opened","PRs merged","Issues filed","Issues completed"],"rows":[["test-reducer",414,115,105,"-","-"],["test-gap-finder",91,15,6,19,18]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: contrast, anomaly
+techniques: bar-chart, custom:strike-out-race
+composition: juxtaposed, sequential
+animation: staged-transition, progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### The IR contributor types one ADO task at a time {#task-ir-contributor}
 
