@@ -8,14 +8,29 @@ window.CracktroDeck.slide({
     const css = `
       .wa .ct-split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
       .wa .ct-code { font-size: 22px; }
-      .wa .ct-code .ln span:first-child { color: #8b949e; }
-      body.light .wa .ct-code .ln span:first-child { color: #57606a; }
-      .wa .ct-code .ln.fold span:last-child { color: var(--muted); font-style: italic; }
+      .wa .ct-code .ln > span:first-child { color: #8b949e; }
+      body.light .wa .ct-code .ln > span:first-child { color: #57606a; }
+      .wa .ct-code .ln.fold > span:last-child { color: var(--muted); font-style: italic; }
       .wa .ct-outs { align-content: center; gap: 20px; }
       .wa .ct-outs .ct-card h3 { font-size: 28px; }
       .wa .ct-bar .tr i.of { background: #8b949e55; }
       body.light .wa .ct-bar .tr i.of { background: #8c959f44; }
+      .wa .ct-code .yk { color: #7ee787; }
+      .wa .ct-code .ys { color: #a5d6ff; }
+      .wa .ct-code .yd { color: #ff7b72; }
+      body.light .wa .ct-code .yk { color: #116329; }
+      body.light .wa .ct-code .ys { color: #0a3069; }
+      body.light .wa .ct-code .yd { color: #cf222e; }
     `;
+    // Basic YAML colouring: `---` markers, keys and quoted strings.
+    const yaml = t => {
+      if (t === "---") return h("span", { class: "yd" }, t);
+      const m = /^(\s*)([\w-]+)(:)(.*)$/.exec(t);
+      if (!m) return t;
+      const v = m[4].trim();
+      const val = !v ? "" : /^".*"$/.test(v) ? h("span", { class: "ys" }, v) : v;
+      return [m[1], h("span", { class: "yk" }, m[2]), m[3], v ? " " : "", val];
+    };
     // Real line numbers of examples/azure-devops-mcp.md; folded runs keep the count honest.
     const L = [
       [1, "---"], [2, 'name: "ADO Work Item Triage"'],
@@ -27,7 +42,7 @@ window.CracktroDeck.slide({
     ];
     const file = h("pre", { class: "ct-code", "aria-label": "Collapsed excerpt of examples/azure-devops-mcp.md, 45 lines" },
       h("div", { class: "fn" }, "examples/azure-devops-mcp.md · 45 lines"),
-      ...L.map(([n, t, step, cls]) => k.at(step, h("div", { class: `ln ${cls || ""}` }, h("span", {}, String(n)), h("span", {}, t)))));
+      ...L.map(([n, t, step, cls]) => k.at(step, h("div", { class: `ln ${cls || ""}` }, h("span", {}, String(n)), h("span", {}, yaml(t))))));
     const outs = h("div", { class: "ct-outs" },
       k.card({ tag: "when", title: "Daily, around 9:00", text: "A fuzzy schedule, not a cron line." }, 1),
       k.card({ tag: "what it may read", title: "Seven ADO tools, one read connection", text: "The write connection is named, never handed over." }, 2),

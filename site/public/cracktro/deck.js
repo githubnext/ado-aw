@@ -35,7 +35,7 @@
     .ct-code { margin: 0; padding: 18px 0; border: 1px solid var(--line); border-radius: 16px; background: #010409f0; font: 400 21px/1.5 var(--mono); overflow: hidden; }
     .ct-code .fn { padding: 0 22px 10px; font-size: 16px; color: var(--muted); border-bottom: 1px solid var(--line); margin-bottom: 8px; }
     .ct-code .ln { display: flex; padding: 0 22px; white-space: pre; color: #c9d1d9; border-left: 4px solid transparent; transition: background .4s, border-color .4s, opacity .5s; }
-    .ct-code .ln span:first-child { width: 48px; flex: none; color: #6e7681; }
+    .ct-code .ln > span:first-child { width: 48px; flex: none; color: #6e7681; }
     .ct-code .ln.cr-reveal-current { background: #a371f722; border-left-color: var(--ac); }
     .ct-code .ln.cr-reveal-item.cr-reveal-future { opacity: .45; transform: none; }
     .ct-outs { display: grid; gap: 16px; align-content: start; }
