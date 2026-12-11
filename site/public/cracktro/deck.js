@@ -481,6 +481,7 @@
     improvers: ["Improvers merged 272 PRs", "Small scheduled fixes: which improvers land and which get declined?", "band-improvers"],
     upstream: ["Keepers opened 760 PRs", "Version bumps and docs sync: what does keeping up cost reviewers?", "band-upstream"],
     ops: ["Red team filed 16 issues", "Who watches the factory itself?", "band-ops"],
+    repo: ["Agents: 76% of commits", "What code do the agents tend, and who writes it?", "band-repo"],
   };
 
   // Band headers: three measured stats replace the section map and reveal one per step (factory-metrics.md).
@@ -493,6 +494,7 @@
     improvers: { src: GH_SRC, stats: [["370", "improver PRs opened"], ["272", "merged (74%)"], ["22 / 22", "bash-lint PRs merged"]] },
     upstream: { src: GH_SRC, stats: [["760", "keeper PRs opened"], ["284", "merged (37%)"], ["334", "AWF bumps, 71 merged"]] },
     ops: { src: GH_SRC, stats: [["124", "red-team runs"], ["16", "issues filed, 13 completed"], ["1", "sous-chef run, then disabled"]] },
+    repo: { src: "git @ 21f7578 · 2026-03-06→12-11", stats: [["244,255", "lines of Rust + TypeScript (80% Rust)"], ["5,028", "tests, 69% inline"], ["893 / 1,177", "commits on main by agents and bots"]] },
   };
   const headerStats = deck => {
     for (const s of deck.slides) {

@@ -693,6 +693,138 @@ guardrails, permissions, safe outputs, network
 - Read-only tokens, capped outputs, detection, allowlists and scoping.
 - The same five ideas ado-aw compiles for Azure DevOps.
 
+### Agents: 76% of commits {#band-repo}
+
+#### Summary
+
+Band claim: agents and bots authored 893 of 1,177 commits on main, inside a 244,255-line Rust and TypeScript code base guarded by 5,028 tests. Question: beyond the agents, what is the codebase they tend, and who actually writes it?
+
+#### Keywords
+
+repository, code size, tests, commits, measured, band
+
+#### Captions
+
+- Step back from the workflows and look at the repository they live in.
+- A quarter of a million lines, mostly Rust, and five thousand checks.
+- And three of every four changes came from machines, not people.
+
+#### Visualization
+
+slide-type: header
+
+### Rust writes 80% of 244,255 code lines {#repo-languages}
+
+#### Summary
+
+The repository is 195,411 lines of Rust against 48,844 of TypeScript: Rust is 80% of the code. The compiler crate is Rust 2024; the TypeScript is the bundled runtime kit.
+
+#### Keywords
+
+languages, Rust, TypeScript, lines of code, measured
+
+#### Captions
+
+- Under the agents is an ordinary product with two halves.
+- One half turns markdown into pipelines; the other half runs inside them.
+- Count every line and the compiler side dwarfs everything else, four to one.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: contextualization, reveal
+techniques: code-listing, bar-chart
+composition: sequential
+animation: progressive-reveal
+devices: highlight, annotation, direct-labels, evidence-drill
+
+### Half the compiler lives in src/compile: 88,871 lines {#repo-modules}
+
+#### Notes
+
+illustrative
+
+#### Summary
+
+src/compile holds 88,871 of 178,409 Rust source lines (50%); safe_outputs is second with 37,415 lines in 41 files. Together they are 71% of the source.
+
+#### Keywords
+
+modules, compile, safe outputs, architecture, measured
+
+#### Captions
+
+- Open the source folder and one directory dominates.
+- Around it sit the write tools, the auditor and the query commands.
+- The translator alone is half the weight, and the write gate is the next biggest piece.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, hierarchy
+narrative-pattern: overview-to-detail, reveal
+techniques: tree-diagram, bar-chart
+composition: sequential
+animation: progressive-reveal
+devices: highlight, annotation, direct-labels, evidence-drill
+
+### 5,028 tests guard the tree; 69% sit inline {#repo-tests}
+
+#### Notes
+
+illustrative
+
+#### Summary
+
+5,028 tests: 3,456 inline Rust unit tests (69%), 1,233 vitest cases for the TypeScript kit and 339 Rust integration tests. That is one test per 49 lines of code.
+
+#### Keywords
+
+tests, unit tests, integration tests, vitest, measured
+
+#### Captions
+
+- So much code needs a safety net, and it comes in three layers.
+- The thinnest layer runs the whole compiler and lints what it produces.
+- Most checks, though, sit right next to the function they protect.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole
+narrative-pattern: accumulation, reveal
+techniques: bar-chart, code-listing
+composition: sequential
+animation: progressive-reveal
+devices: highlight, annotation, perspective, direct-labels, evidence-drill
+
+### Agents and bots wrote 893 of 1,177 commits {#repo-authors}
+
+#### Summary
+
+Of 1,177 commits on main, 893 (76%) came from agents and bots: 567 from agentic workflows, 213 from the Copilot coding agent, 86 release-please cuts and 27 Dependabot bumps. Maintainers wrote 284. 96% of subjects follow conventional commits, which drive 86 releases.
+
+#### Keywords
+
+commits, authorship, agents, release-please, conventional commits, measured
+
+#### Captions
+
+- Every change lands with a typed one-line label.
+- That label feeds an automatic release almost every three days.
+- Sort the authors and the people are outnumbered three to one by their own machines.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, ranking
+narrative-pattern: reveal, contextualization
+techniques: code-listing, bar-chart
+composition: sequential
+animation: progressive-reveal
+devices: highlight, annotation, direct-labels, evidence-drill
+
 ### Start with init and compile your first agent {#finale}
 
 #### Notes

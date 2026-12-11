@@ -1,0 +1,77 @@
+// Half the compiler lives in src/compile (MEASURED, .github/cracktro/refresh/repo-analysis.md §4.2)
+window.CracktroDeck.slide({
+  id: "repo-modules",
+  build: (k) => k.slide({
+    id: "repo-modules",
+    group: "repo",
+    kicker: ["Modules", "src/", "Rust lines"],
+    title: ["Half the compiler lives in ", k.em("src/compile"), ": 88,871 lines"],
+    lede: "main.rs declares 35 modules, yet two of them, compile and safe_outputs, hold 71% of the Rust source.",
+    ev: [
+      window.CracktroDeck.evidence({
+        "kind": "yaml",
+        "title": "The module list",
+        "file": "src/main.rs",
+        "lines": [
+          "pub mod ado;",
+          "mod agent_stats;",
+          "mod allowed_hosts;",
+          "mod audit;",
+          "mod ado_proxy;",
+          "mod compile;",
+          "mod configure;",
+          "mod detect;",
+          "mod disable;",
+          "mod ecosystem_domains;",
+          "mod enable;",
+          "mod engine;",
+          "mod execute;",
+          "mod fuzzy_schedule;",
+          "mod hash;",
+          "mod init;",
+          "mod inspect;",
+          "mod list;",
+          "mod logging;",
+          "mod mcp;",
+          "mod mcp_author;",
+          "mod mcp_custom_tools;",
+          "mod ndjson;",
+          "mod remove;",
+          "mod run;",
+          "pub mod runtimes;",
+          "mod safe_outputs;"
+        ],
+        "first": 1,
+        "mark": [4, 6, 17, 27],
+        "note": "Of these modules, compile and safe_outputs carry 126,286 of 178,409 Rust source lines.",
+        "href": "https://github.com/githubnext/ado-aw/blob/21f7578fa4aef759bf5136a0b5584194634e9409/src/main.rs?plain=1#L1-L27"
+      })
+    ],
+    body: k.hub({
+      core: { tag: "src/compile", title: "Front matter → IR → YAML", text: "Typed pipeline IR, extensions, codemods and four targets." },
+      spokes: [
+        { title: "safe_outputs", text: "37 write tools the agent can only propose" },
+        { title: "audit", text: "Downloads build artifacts and runs analyzers" },
+        { title: "inspect", text: "graph, lint, whatif and trace over the IR" },
+        { title: "ado", text: "Shared Azure DevOps REST helpers" },
+      ],
+    }),
+    measured: {
+      title: "Rust lines per src/ module at 21f7578",
+      source: "git ls-files · wc -l · 2026-12-11",
+      lw: 420,
+      rows: [
+        { label: "src/compile", value: 88871, pk: true },
+        { label: "src/safe_outputs", value: 37415 },
+        { label: "src/*.rs top level", value: 21830 },
+        { label: "src/audit", value: 14307 },
+        { label: "src/ado", value: 4505 },
+        { label: "src/inspect", value: 4142 },
+        { label: "six smaller modules", value: 7339 },
+      ],
+      peak: "src/compile: 88,871 of 178,409 Rust source lines (50%).",
+      release: "safe_outputs comes second: 37,415 lines in 41 files police what an agent may write.",
+    },
+    notes: "What: A hub of the main modules, then measured Rust lines per src/ directory.\nWhy: The compiler core dominates; the second-largest module is the write boundary.\nWhen: Second repo slide.\nData: measured at githubnext/ado-aw 21f7578 (2026-12-11); module roles illustrative; .github/cracktro/refresh/repo-analysis.md §4.2.",
+  }),
+});
