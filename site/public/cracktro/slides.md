@@ -218,7 +218,7 @@ the factory, measured, band
 
 slide-type: header
 
-### Twenty-six agents maintain the compiler {#workflow-inventory}
+### Seven reviewers lead the roster, but five keepers ran 3× their runs {#workflow-inventory}
 
 #### Notes
 
@@ -226,16 +226,38 @@ illustrative
 
 #### Summary
 
-The repository runs 26 gh-aw workflows in five clusters: review, backlog, improvers, upstream and operations.
+Grouped by job, review is the largest of the factory's five clusters (7 of 26 workflows), yet the five scheduled upstream & docs keepers made 3,089 of the 8,123 workflow runs between 2026-03-06 and 2026-12-11 (38%), 3.1× the reviewers' 993: 618 runs per keeper against 142 per reviewer.
 
 #### Keywords
 
-gh-aw, workflows, inventory, clusters
+gh-aw, workflows, inventory, clusters, workflow runs, part-to-whole, measured, show evidence
 
 #### Captions
 
-- Seven reviewers, six gardeners, six improvers, five keepers and two operators.
-- All twenty-six run on the Copilot engine.
+- Which ones earn their keep depends on whether you count heads or hours.
+- The crowd gathered around code review spends most of its time waiting, while a small crew tending documentation and dependencies never really stops.
+- That gap comes down to timing, so the real question is what sets each agent's clock.
+
+#### Steps
+
+- A bar splits the 26 workflows into five jobs: review 7, backlog 6, improvers 6, upstream & docs 5, ops 2.
+- Ribbons pour each job into a second bar of the 8,123 runs it made.
+- Upstream & docs lights up: 19% of the agents, 38% of the runs.
+- The release line contrasts timers (every 4 hours to weekly) with reviewers waiting for a pull request.
+
+#### Reading
+
+[{"type":"text","text":"The repository's 26 gh-aw workflows fall into five jobs. Review has the most members (7), but between 2026-03-06 and 2026-12-11 the five upstream and docs keepers, which run on schedules, made 3,089 of the 8,123 workflow runs (38%), 3.1 times the 993 runs of the seven review workflows, which run on pull requests. Runs are activity, not outcomes: 1,128 of backlog's runs were skipped plan and scout runs."},{"type":"table","caption":"Workflows and workflow runs by cluster, githubnext/ado-aw, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Cluster","Workflows","Share of workflows","Runs","Share of runs","Runs per workflow"],"rows":[["review",7,"27%","993","12%",142],["backlog",6,"23%","2,304","28%",384],["improvers",6,"23%","1,612","20%",269],["upstream & docs",5,"19%","3,089","38%",618],["ops",2,"8%","125","2%",63]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: contrast, reveal
+techniques: stacked-bar, custom:ribbon-flow
+composition: juxtaposed, sequential
+animation: progressive-reveal
+devices: highlight, annotation, direct-labels
 
 ### Schedules and slash commands set the factory's rhythm {#workflow-cadence}
 
