@@ -639,7 +639,7 @@ keepers, measured, band
 
 slide-type: header
 
-### Two updaters pin upstream versions and models {#awf-and-models}
+### The version updater opened 334 PRs, the most of any agent, yet only 21% merged {#awf-and-models}
 
 #### Notes
 
@@ -647,16 +647,31 @@ illustrative
 
 #### Summary
 
-update-awf-version and update-copilot-models keep pinned versions and the model catalog current via PRs.
+update-awf-version ran 269 times and opened 334 chore(deps) PRs, the most of any agentic workflow, but only 71 merged (21% against 49% for all agent PRs); its prompt closes each outdated bump when a newer release lands. update-copilot-models, capped at one file, opened 12 and merged 1.
 
 #### Keywords
 
-dependencies, versions, models
+dependencies, version bumps, supersede, merge rate, churn, models
 
 #### Captions
 
-- Versions update daily; models weekly.
-- The model updater may only touch one file.
+- Most of that churn has a single source, and it is the most mechanical job in the factory.
+- Upstream keeps moving while a bump waits for review, so yesterday's proposal is already stale when anyone looks; only the newest is meant to land.
+- Replacing beats piling up for versions; schema drift needs the opposite habit, report once and then wait.
+
+#### Reading
+
+[{"type":"text","text":"update-awf-version opened 334 pull requests from 269 runs, more than any other agentic workflow, and 71 merged (21%), against 49% for all 1,145 agent PRs. Its prompt closes an outdated version bump whenever a newer release lands, so only the newest can merge; how many closed that way is not measured. Its 49 release-notes issues saw 2 completed. update-copilot-models, limited to src/inspect/catalog.rs, ran 28 times, opened 12 PRs and merged 1."},{"type":"table","caption":"Upstream-keeper workflows (GitHub API, githubnext/ado-aw, 2026-03-06 to 2026-12-11)","columns":["Workflow","Runs","PRs opened","PRs merged","Merged share"],"rows":[["update-awf-version",269,334,71,"21%"],["doc-freshness-check",1261,310,116,"37%"],["docs-writer",661,104,96,"92%"],["update-copilot-models",28,12,1,"8%"],["All agentic workflows","",1145,563,"49%"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: reveal, contrast
+techniques: bar-chart, custom:superseded-chips
+composition: sequential
+animation: staged-transition, progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### The aligner compares two schemas and files the difference {#frontmatter-aligner}
 
