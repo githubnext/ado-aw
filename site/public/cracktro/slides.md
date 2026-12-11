@@ -58,7 +58,7 @@ the compiler, measured, band
 
 slide-type: header
 
-### One markdown file declares the whole agent {#what-is-ado-aw}
+### A 45-line agent file compiles to 1,785 pipeline lines {#what-is-ado-aw}
 
 #### Notes
 
@@ -66,16 +66,31 @@ illustrative
 
 #### Summary
 
-An ado-aw agent is one markdown file: YAML front matter declares trigger, tools, permissions and safe outputs.
+An ado-aw agent is one short markdown file whose front matter declares when it runs, what it may read and what it may propose; the 45-line triage example compiles to 1,785 pipeline lines (40×) in 98 ms, and all four bundled examples grow 33–48×.
 
 #### Keywords
 
-front matter, safe outputs, schedule, example
+front matter, safe outputs, schedule, compile, measured
 
 #### Captions
 
-- The front matter declares when the agent runs and what it may touch.
-- The markdown body below it is the prompt the agent reads.
+- Before opening that pipeline, look at the part a person actually writes, and it fits on one screen.
+- Every choice a reviewer cares about lives in those few lines, and none of them can change anything by itself.
+- The generated side dwarfs it by a factor of forty, so what exactly does the compiler put in there?
+
+#### Reading
+
+[{"type":"text","text":"An ado-aw agent is one markdown file. The front matter of the 45-line work-item triage example declares when it runs, what it may read and what it may propose; compiled by ado-aw v0.54.0 it becomes a 1,785-line pipeline, 40 times longer, in 98 ms. All four bundled examples grow 33 to 48 times and compile in 92 to 98 ms."},{"type":"table","caption":"Bundled examples compiled by ado-aw v0.54.0 on 2026-12-11 (mean of 5 runs)","columns":["Example","Markdown lines","Pipeline lines","Ratio","Compile time"],"rows":[["azure-devops-mcp",45,"1,785","40×","98 ms"],["dogfood-failure-reporter",51,"1,667","33×","96 ms"],["lean-verifier",39,"1,325","34×","94 ms"],["sample-agent",22,"1,048","48×","92 ms"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: transformation, reveal
+techniques: code-listing, bar-chart
+composition: juxtaposed, sequential
+animation: progressive-reveal, staged-transition
+devices: highlight, annotation, direct-labels
 
 ### Three stages keep writes away from the agent {#three-stages}
 
