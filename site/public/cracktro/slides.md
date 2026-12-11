@@ -423,7 +423,7 @@ clippy, lint, Rust, pull request
 - Clippy runs on a schedule.
 - The fixes arrive as a single pull request.
 
-### The reducer untangles the most complex function {#complexity-reducer}
+### The reducer straightens code daily, yet only 43% of its PRs merge {#complexity-reducer}
 
 #### Notes
 
@@ -431,16 +431,31 @@ illustrative
 
 #### Summary
 
-cyclomatic-complexity-reducer refactors one high-complexity function per weekday into a PR.
+cyclomatic-complexity-reducer proposes one behaviour-preserving refactor per weekday; 53 of its 123 PRs merged (43%), the most unmerged of any improver.
 
 #### Keywords
 
-complexity, refactor, clippy
+complexity, refactor, clippy, merge rate, review
 
 #### Captions
 
-- The tangle stands for a high-complexity function.
-- Each press straightens it a little; the run ends with one PR.
+- Lint fixes are mechanical; what changes when an agent tries to reshape logic without changing what it does?
+- It almost always has a proposal ready, but acceptance turns out to be the bottleneck, not effort.
+- So the next agent is the opposite case: every fix it offered on the generated shell landed.
+
+#### Reading
+
+[{"type":"text","text":"cyclomatic-complexity-reducer ran 179 times and opened 123 refactor PRs, but only 53 merged (43%), against 82% for clippy-fixer and 100% for bash-lint-auditor. Its 70 unmerged PRs are the most of any improver; why each stayed unmerged is not measured."},{"type":"table","caption":"Improver runs and pull requests (GitHub API, githubnext/ado-aw, 2026-03-06 to 2026-12-11)","columns":["Workflow","Runs","PRs opened","PRs merged","Merged share"],"rows":[["cyclomatic-complexity-reducer",179,123,53,"43%"],["clippy-fixer",665,39,32,"82%"],["bash-lint-auditor",161,22,22,"100%"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, flow
+narrative-pattern: transformation, contrast
+techniques: bar-chart, custom:knotted-line
+composition: sequential
+animation: staged-transition, progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### The auditor shellchecks the bash the compiler emits {#bash-lint-auditor}
 
