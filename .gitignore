@@ -3,3 +3,5 @@ examples/sample-agent.yml
 scripts/gate.js
 *.pyc
 __pycache__/
+.agents/skills/cracktro/
+.cracktro-work/

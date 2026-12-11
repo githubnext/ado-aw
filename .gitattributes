@@ -11,3 +11,6 @@ agency/plugins/** text eol=lf
 # Generated marketplace catalogs (release-please rewrites on Linux CI).
 .claude-plugin/marketplace.json text eol=lf
 .github/plugin/marketplace.json text eol=lf
+
+# Cracktro deck: keep text LF, leave binaries untouched.
+site/public/cracktro/** text=auto eol=lf
