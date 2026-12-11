@@ -543,7 +543,7 @@ composition: juxtaposed
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### The arborist grows related issues into trees {#issue-arborist}
+### Its 9 parent issues now hold 241 sub-issues {#issue-arborist}
 
 #### Notes
 
@@ -551,16 +551,31 @@ illustrative
 
 #### Summary
 
-issue-arborist clusters related issues into parent/sub-issue trees and reports in one discussion.
+issue-arborist files few issues but builds structure: in 164 runs it filed 9 [Parent] issues, which now hold 241 sub-issues, 194 of them closed.
 
 #### Keywords
 
-sub-issues, clustering, parent issues
+sub-issues, clustering, parent issues, backlog structure
 
 #### Captions
 
-- Parents first, then sub-issue links.
-- Each run leaves one discussion and closes the older ones.
+- Labels sort issues one at a time; what happens when nobody steps back to see which ones belong together?
+- It almost never opens anything new, yet its few parents end up carrying most of the weight.
+- Grouping shows what exists; next, two commands answer one issue on request, one looking forward, one looking back.
+
+#### Reading
+
+[{"type":"text","text":"Between 2026-03-06 and 2026-12-11, issue-arborist ran 164 times (159 succeeded) and filed 9 issues, all [Parent] issues. On 2026-12-11 those 9 parents held 241 sub-issues, about 27 per issue filed, and 194 of the 241 were closed. The three failure-tracking parents are fully closed (150 of 150) and the release-note parent nearly so (28 of 31); the five feature parents are mostly open (16 of 60). Who linked or closed each sub-issue is not measured."},{"type":"table","caption":"Sub-issues under issue-arborist [Parent] issues (GitHub API, githubnext/ado-aw, snapshot 2026-12-11)","columns":["Parent","Sub-issues","Closed"],"rows":[["Recurring workflow failures",95,95],["Upstream release-note actions",31,28],["AI-credits rate limits",29,29],["Failure incidents (parent closed)",26,26],["Compiler internals and IR",24,4],["MCPG and safe-output tooling",18,7],["Agent runtime pipeline",7,2],["Executor E2E coverage",6,3],["Self-optimization follow-ups",5,0],["Total",241,194]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: hierarchy, part-to-whole, comparison
+narrative-pattern: accumulation, contrast
+techniques: bar-chart, custom:issue-tree
+composition: sequential
+animation: staged-transition, progressive-reveal
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### /plan looks forward, /scout looks back {#plan-and-scout}
 
