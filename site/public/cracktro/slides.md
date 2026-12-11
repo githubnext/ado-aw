@@ -1254,7 +1254,7 @@ composition: sequential
 animation: progressive-reveal
 devices: highlight, annotation, direct-labels, evidence-drill
 
-### Start with init and compile your first agent {#finale}
+### Agents landed 563 of 1,145 PRs; start yours with three commands {#finale}
 
 #### Notes
 
@@ -1262,13 +1262,28 @@ illustrative
 
 #### Summary
 
-Finale: install ado-aw, run init, write markdown, compile and enable.
+Finale: the repository's 26 agentic workflows merged 563 of 1,145 pull requests (49%), against 87% for the Copilot coding agent and 93% for the maintainer. Missing more is affordable because the agent only proposes; the call to action is ado-aw init, compile and enable.
 
 #### Keywords
 
-get started, init, compile
+get started, init, compile, enable, merge rate, measured
 
 #### Captions
 
-- Three commands from markdown to a running pipeline.
-- Find ado-aw at github.com/githubnext/ado-aw.
+- Outnumbered, yes, but the machines are also wrong far more often than the people.
+- That gap is the case for the split: a miss costs a review, not a broken main branch.
+- So write one job in markdown tonight, compile it, and let it propose its first change tomorrow.
+
+#### Reading
+
+[{"type":"text","text":"Between 2026-03-06 and 2026-12-11 the repository's 26 agentic workflows opened 1,145 pull requests and 563 merged (49%), about half the rate of the Copilot coding agent (87%) and the maintainer (93%). To start your own: ado-aw init, ado-aw compile, ado-aw enable."},{"type":"table","caption":"Pull requests opened and merged in githubnext/ado-aw by author, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Author","Opened","Merged","Merge rate"],"rows":[["Agentic workflows",1145,563,"49%"],["Copilot coding agent",243,212,"87%"],["Maintainer",297,275,"93%"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, ranking
+narrative-pattern: contrast, journey
+techniques: bar-chart, flow-diagram
+composition: sequential
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels
