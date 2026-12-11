@@ -449,24 +449,42 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### Prompt changes get a quiet, advisory review {#prompt-evaluator}
-
-#### Notes
-
-illustrative
+### The evaluator posted 43 comments on 4 pull requests, then hid 39 of them {#prompt-evaluator}
 
 #### Summary
 
-prompt-evaluator posts one advisory base-versus-head review of authoring prompt changes, hiding older comments.
+prompt-evaluator ran 50 times on 6 pull requests that touched authoring prompts; 43 runs posted an advisory comment, and 39 of those are now hidden as outdated, leaving one visible comment per pull request, always the latest.
 
 #### Keywords
 
-prompts, evaluator, advisory
+prompt evaluator, advisory review, hidden comments, outdated, unit chart, pull requests
 
 #### Captions
 
-- The evaluator stays quiet: no mentions, no references.
-- Each push replaces the previous comment.
+- One answer per request works when a person asks; what about an agent that answers every push?
+- It spoke up dozens of times, yet each pull request keeps only its newest word: four live comments out of forty-three.
+- Review stays readable at volume; the backlog is another matter.
+
+#### Steps
+
+- One row per pull request, one box per run: 50 runs on 6 pull requests.
+- Boxes fill where a run posted its comment: 43 comments; 7 runs posted nothing.
+- Older comments are struck through: 39 hidden as outdated, 4 still visible, one per PR, always the latest.
+- PR #2222 was evaluated 20 times over a month and shows one comment.
+
+#### Reading
+
+[{"type":"text","text":"prompt-evaluator runs only when a pull request touches authoring prompts or their evaluations. Between 2026-07-29 and 2026-10-27 it ran 50 times on 6 pull requests. 43 runs posted an advisory comment; 7 posted nothing (4 failed, 2 cancelled, 1 succeeded with nothing to say). By the 2026-12-11 snapshot 39 of the 43 comments were hidden as outdated and 4 were visible, one per pull request and always from its latest run. PR #2222 took 20 runs over a month and shows one comment. Whether authors acted on the comments is not recorded here."},{"type":"table","caption":"prompt-evaluator runs and PR comments, githubnext/ado-aw, 2026-07-29 to 2026-12-11 (GitHub API)","columns":["Pull request","Runs","Comments posted","Hidden as outdated","Visible","No comment"],"rows":[["#2222",20,18,17,1,"1 cancelled, 1 failed"],["#2315",17,16,15,1,"1 cancelled"],["#2189",5,5,4,1,"none"],["#1710",5,4,3,1,"1 failed"],["#2164",2,0,0,0,"1 nothing to say, 1 failed"],["#2154",1,0,0,0,"1 failed"],["Total",50,43,39,4,"7"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: reveal, contrast
+techniques: unit-chart, big-number
+composition: single
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Gardeners ran 800 times {#band-backlog}
 
