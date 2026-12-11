@@ -182,7 +182,9 @@
     .bh-meas{position:absolute;right:140px;top:182px;width:660px;display:flex;flex-direction:column;gap:22px}
   .bh-st{display:flex;flex-direction:column;gap:6px;transition:opacity .4s,transform .4s}
   .bh-st.cr-reveal-future{opacity:0;transform:translateY(16px)}
-  .bh-st b{font:800 84px/1 "Mona Sans",sans-serif;color:var(--bh);letter-spacing:-.02em}
+  .bh-st b{font:800 84px/1.12 "Mona Sans",sans-serif;color:var(--bh);letter-spacing:-.02em}
+  .slide.bh .bh-head h2{font-size:118px}
+  .slide.bh .bh-sub{margin-top:24px}
   .bh-st span{font:500 30px/1.2 "Mona Sans",sans-serif;color:#c9d1d9}
   .bh-src{font:500 18px/1 "Monaspace Neon",monospace;letter-spacing:.06em;color:#9198a1}
   .bh-src.cr-reveal-future{opacity:0}
