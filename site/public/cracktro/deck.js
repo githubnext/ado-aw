@@ -476,14 +476,14 @@
   };
 
   const BANDS = {
-    product: ["One file, three guarded jobs", "45 markdown lines compile to a 1,785-line pipeline whose model never holds a write token", "band-product"],
-    factory: ["Agents opened 1,145 PRs", "26 workflows ran 8,123 times; which of them actually ship?", "band-factory"],
-    review: ["Reviewers ran 943 times", "Five reviewers read pull requests; which one carries the load?", "band-review"],
-    backlog: ["Gardeners ran 800 times", "Agents file most of the issues the gardeners tend; does the backlog stay small?", "band-backlog"],
-    improvers: ["Improvers merged 272 PRs", "Small scheduled fixes: which improvers land and which get declined?", "band-improvers"],
-    upstream: ["Keepers opened 760 PRs", "Version bumps and docs sync: what does keeping up cost reviewers?", "band-upstream"],
-    ops: ["Red team filed 16 issues", "Who watches the factory itself?", "band-ops"],
-    repo: ["Agents: 76% of commits", "What code do the agents tend, and who writes it?", "band-repo"],
+    product: ["The compiler", "45 markdown lines compile to a 1,785-line pipeline whose model never holds a write token", "band-product"],
+    factory: ["The factory", "26 workflows ran 8,123 times; which of them actually ship?", "band-factory"],
+    review: ["Reviewers", "Five reviewers read pull requests; which one carries the load?", "band-review"],
+    backlog: ["Gardeners", "Agents file most of the issues the gardeners tend; does the backlog stay small?", "band-backlog"],
+    improvers: ["Improvers", "Small scheduled fixes: which improvers land and which get declined?", "band-improvers"],
+    upstream: ["Keepers", "Version bumps and docs sync: what does keeping up cost reviewers?", "band-upstream"],
+    ops: ["Operations", "Who watches the factory itself?", "band-ops"],
+    repo: ["The repository", "What code do the agents tend, and who writes it?", "band-repo"],
   };
 
   // Band headers: three measured stats replace the section map and reveal one per step (factory-metrics.md).

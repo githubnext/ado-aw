@@ -67,7 +67,7 @@ ranked: 2026-12-11
 why: Measured 62% headline over the markdown→pipeline morph
 fix: Add a Show-evidence button for the 62% so the title is checkable; title unchanged
 
-### One file, three guarded jobs {#band-product}
+### The compiler {#band-product}
 
 #### Summary
 
@@ -300,7 +300,7 @@ ranked: 2026-12-11
 why: Title carries two messages (five commands + compile speed)
 fix: Split the thesis: 'Compile answers in under 100 ms, so the loop stays local'
 
-### Agents opened 1,145 PRs {#band-factory}
+### The factory {#band-factory}
 
 #### Summary
 
@@ -484,7 +484,7 @@ ranked: 2026-12-11
 why: Where runs end; lane labels illustrative
 fix: Use a single funnel bar so 1-in-5 reads by length
 
-### Reviewers ran 943 times {#band-review}
+### Reviewers {#band-review}
 
 #### Summary
 
@@ -645,7 +645,7 @@ ranked: 2026-12-11
 why: 177 words on the final frame crowd the unit chart
 fix: Move per-PR prose into notes; keep the box grid
 
-### Gardeners ran 800 times {#band-backlog}
+### Gardeners {#band-backlog}
 
 #### Summary
 
@@ -859,7 +859,7 @@ ranked: 2026-12-11
 why: Unit piles: 239 of 271 not planned
 fix: Keep
 
-### Improvers merged 272 PRs {#band-improvers}
+### Improvers {#band-improvers}
 
 #### Summary
 
@@ -1108,7 +1108,7 @@ ranked: 2026-12-11
 why: 54/56 vs agent average baseline
 fix: Keep
 
-### Keepers opened 760 PRs {#band-upstream}
+### Keepers {#band-upstream}
 
 #### Summary
 
@@ -1283,7 +1283,7 @@ ranked: 2026-12-11
 why: Runs vs accepted changes on one scale
 fix: Keep
 
-### Red team filed 16 issues {#band-ops}
+### Operations {#band-ops}
 
 #### Summary
 
@@ -1455,7 +1455,7 @@ ranked: 2026-12-11
 why: 301 words and 26 dense rows on the final frame
 fix: Collapse rows to 5 guardrail columns × count; move budget detail to notes
 
-### Agents: 76% of commits {#band-repo}
+### The repository {#band-repo}
 
 #### Summary
 
