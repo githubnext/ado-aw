@@ -577,7 +577,7 @@ composition: sequential
 animation: staged-transition, progressive-reveal
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### /plan looks forward, /scout looks back {#plan-and-scout}
+### Of /plan's 14 successful runs, 11 came in its first four days; /scout had none {#plan-and-scout}
 
 #### Notes
 
@@ -585,16 +585,31 @@ illustrative
 
 #### Summary
 
-issue-plan-maker (/plan) and scout-command (/scout) answer issues with plans or history, two comments max.
+Every issue comment woke both /plan (issue-plan-maker) and /scout (scout-command), each capped at two comments; across 752 runs each, /plan succeeded 14 times, 11 in its first four days, and /scout never did.
 
 #### Keywords
 
-/plan, /scout, investigation
+/plan, /scout, slash command, on demand, launch week, action_required, issue comments, weekly runs
 
 #### Captions
 
-- /plan proposes a path; /scout explains the history.
-- Both answer with comments, never with code.
+- A tree shows what the backlog holds; a single issue still needs someone to say what to do next, or how it got here.
+- Being woken is cheap: a run that finds no command in the comment ends almost at once.
+- The burst is launch-week curiosity; after it, asking for a plan became a rare act, and nobody ever asked for history. What remains on the backlog is the noise the bots file themselves.
+
+#### Reading
+
+[{"type": "text", "text": "Between 2026-04-18 and 2026-07-31, every issue event or issue comment in githubnext/ado-aw woke both issue-plan-maker (/plan) and scout-command (/scout) within the same second, so each made 752 runs with identical weekly totals. In each workflow 178 runs stopped at action_required (held for approval, never run) and most of the rest were skipped because the comment held no command. /plan succeeded 14 times: 11 in its first four days (2026-04-18 to 04-21), 2 on 2026-06-10 and 1 on 2026-07-30. /scout succeeded 0 times. Neither workflow has run since the central comment router took over on 2026-07-31. Who typed each command is not shown."}, {"type": "table", "caption": "Runs by outcome, issue-plan-maker and scout-command, githubnext/ado-aw, 2026-04-18 to 2026-07-31 (GitHub API, snapshot 2026-12-11)", "columns": ["Workflow", "Runs", "Skipped", "Held at action_required", "Succeeded", "Failed, cancelled or queued"], "rows": [["issue-plan-maker (/plan)", "752", "556", "178", "14", "4"], ["scout-command (/scout)", "752", "572", "178", "0", "2"]]}, {"type": "table", "caption": "/plan successful runs by date", "columns": ["Date", "Successful runs"], "rows": [["2026-04-18", 3], ["2026-04-19", 5], ["2026-04-21", 3], ["2026-06-10", 2], ["2026-07-30", 1], ["Total", 14]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: temporal, comparison
+narrative-pattern: contrast, reveal
+techniques: stacked-bar, small-multiples
+composition: juxtaposed
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Two weekly janitors sweep bot-filed duplicates {#backlog-janitors}
 
