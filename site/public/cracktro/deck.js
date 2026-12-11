@@ -1,6 +1,7 @@
 // ado-aw cracktro: the compiler and the agentic workflows that maintain it.
 // Slides live in deck/<id>.js (loaded before this file, in deck order) and build from the kit below.
-// Every slide is ILLUSTRATIVE: it shows how a workflow is configured, not measured outcomes.
+// Mechanisms are illustrative (configuration excerpts); each slide's Peak shows measured GitHub API counts
+// from .github/cracktro/refresh/factory-metrics.mjs (window 2026-03-06 to 2026-12-11).
 (() => {
   const D = window.CracktroDeck;
   const css = `
@@ -147,7 +148,47 @@
     .ct-trace .ln.hit { background: #e3b34122; border-left-color: var(--warn); }
     .ct-trace .ln.hit.cr-reveal-future { background: transparent; border-left-color: transparent; }
 
-    /* graph explorer */
+    /* measured peak: the mechanism gives way to a labelled bar chart of real counts */
+    .ct-meas { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; padding: 22px 30px 20px;
+      border: 1px solid var(--line); border-radius: 18px; background: #010409f2; }
+    .ct-meas.cr-reveal-item, .ct-meas .cr-reveal-item { transform: none; }
+    .ct-meas.cr-reveal-future { visibility: hidden; }
+    .ct-meas.cr-reveal-current { outline: none; }
+    .ct-body:has(> .ct-meas:not(.cr-reveal-future)) > :not(.ct-meas) { visibility: hidden; }
+    .ct-meas > header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+    .ct-meas > header b { font: 650 30px/1.2 var(--sans); color: #f0f6fc; }
+    .ct-meas > header span { font: 500 17px/1.2 var(--mono); color: var(--muted); letter-spacing: .04em; }
+    .ct-bars { display: grid; gap: 10px; align-content: center; }
+    .ct-bar { display: grid; grid-template-columns: var(--lw, 380px) 1fr 230px; gap: 18px; align-items: center; font: 500 22px/1.2 var(--mono); color: #b7c0c9; }
+    .ct-bar .tr { position: relative; height: 30px; border-radius: 6px; background: #30363d55; }
+    .ct-bar .tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: #6e768199; }
+    .ct-bar .tr i.of { background: #6e768155; }
+    .ct-bar .tr i.v { background: #8b949e; transition: background .4s; }
+    .ct-bar .val { text-align: right; color: #d0d7de; font-variant-numeric: tabular-nums; }
+    .ct-meas:has(.ct-ann:not(.cr-reveal-future)) .ct-bar.pk .tr i.v { background: var(--ac); box-shadow: 0 0 22px -4px var(--ac); }
+    .ct-meas:has(.ct-ann:not(.cr-reveal-future)) .ct-bar.pk { color: #f0f6fc; }
+    .ct-meas:has(.ct-ann:not(.cr-reveal-future)) .ct-bar.pk .val { color: var(--ac); font-weight: 700; }
+    .ct-meas > footer { display: grid; gap: 8px; }
+    .ct-ann { font: 600 28px/1.3 var(--sans); color: var(--ac); }
+    .ct-rel { font: 400 23px/1.35 var(--sans); color: #c9d1d9; }
+    .ct-ann.cr-reveal-future, .ct-rel.cr-reveal-future { visibility: hidden; }
+    .ct-ann.cr-reveal-current, .ct-rel.cr-reveal-current { outline: none; }
+    .ct-stats { display: flex; gap: 22px; flex-wrap: wrap; }
+    .ct-stats div { display: grid; gap: 4px; padding: 16px 22px; border-radius: 14px; border: 1px solid var(--line); background: #0d1117e6; }
+    .ct-stats b { font: 750 56px/1 var(--sans); color: #f0f6fc; font-variant-numeric: tabular-nums; }
+    .ct-stats span { font: 500 20px/1.2 var(--mono); color: var(--muted); }
+    .ct-stats div.cr-reveal-current { border-color: var(--ac); } .ct-stats div.cr-reveal-current b { color: var(--ac); }
+
+    .bh-meas{position:absolute;right:140px;top:182px;width:660px;display:flex;flex-direction:column;gap:22px}
+  .bh-st{display:flex;flex-direction:column;gap:6px;transition:opacity .4s,transform .4s}
+  .bh-st.cr-reveal-future{opacity:0;transform:translateY(16px)}
+  .bh-st b{font:800 84px/1 "Mona Sans",sans-serif;color:var(--bh);letter-spacing:-.02em}
+  .bh-st span{font:500 30px/1.2 "Mona Sans",sans-serif;color:#c9d1d9}
+  .bh-src{font:500 18px/1 "Monaspace Neon",monospace;letter-spacing:.06em;color:#9198a1}
+  .bh-src.cr-reveal-future{opacity:0}
+    body.light .bh-st span{color:#424a53}
+    body.light .bh-src{color:#59636e}
+  /* graph explorer */
     .ct-gx { display: grid; grid-template-columns: 1fr 460px; gap: 30px; width: 100%; }
     .ct-gx .ct-stage { position: relative; }
     .ct-gx svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -188,7 +229,8 @@
     body.light .ct .cr-lede, body.light .ct-card p, body.light .ct-zone ul, body.light .ct-row { color: #31373d; }
     body.light :is(.ct-card, .ct-zone, .ct-row, .ct-node, .ct-ex button, .ct-cmds code, .ct-cell) { background: #ffffffe6; color: #1f2328; }
     body.light :is(.ct-card h3, .ct-zone h3, .ct-cell b, .ct-col > header b, .ct-cmds code) { color: #1f2328; }
-    body.light :is(.ct-code, .ct-term) { background: #f6f8fa; }
+    body.light :is(.ct-code, .ct-term, .ct-meas) { background: #f6f8fa; }
+    body.light :is(.ct-meas > header b, .ct-stats b) { color: #1f2328; }
     body.light :is(.ct-code .ln, .ct-term .tl) { color: #1f2328; }
   `;
 
@@ -298,16 +340,30 @@
     };
 
 
-    // Title and finale: a big gradient word, a lede and the commands as stepped chips.
-    const hero = ({ kicker, h1, lede, cmds = [], foot }) => [
+    // Measured Peak: rows of real counts (value, optionally of a total); `pk` marks the Peak row, lit with the annotation.
+    const measure = ({ title, source, rows, peak, release, lw }, start) => {
+      const max = Math.max(...rows.map(r => r.of ?? r.value));
+      const pct = v => `${(100 * v / max).toFixed(2)}%`;
+      return at(start, h("div", { class: "ct-meas", role: "figure", "aria-label": `${title}. Measured: ${source}` },
+        h("header", {}, h("b", {}, title), h("span", {}, source)),
+        h("div", { class: "ct-bars", style: lw ? `--lw: ${lw}px` : null }, ...rows.map(r => h("div", { class: `ct-bar ${r.pk ? "pk" : ""}` },
+          h("span", {}, r.label),
+          h("span", { class: "tr" }, r.of != null ? h("i", { class: "of", style: `width: ${pct(r.of)}` }) : null, h("i", { class: "v", style: `width: ${pct(r.value)}` })),
+          h("span", { class: "val" }, r.text ?? r.value.toLocaleString("en-US"))))),
+        h("footer", {}, at(start + 1, h("div", { class: "ct-ann" }, peak)), release ? at(start + 2, h("div", { class: "ct-rel" }, release)) : null)));
+    };
+
+    // Title and finale: a big gradient word, a lede, measured stats and the commands as stepped chips.
+    const hero = ({ kicker, h1, lede, stats = [], cmds = [], foot }) => [
       h("div", { class: "kicker" }, kicker),
       h("h1", {}, ...h1.map(x => typeof x === "string" ? x : (x.classList.add("l-grad"), x))),
       h("p", {}, lede),
-      h("div", { class: "ct-cmds" }, ...cmds.map((c, i) => at(i + 1, h("code", {}, c)))),
+      stats.length ? h("div", { class: "ct-stats" }, ...stats.map((x, i) => at(i + 1, h("div", {}, h("b", {}, x[0]), h("span", {}, x[1]))))) : null,
+      cmds.length ? h("div", { class: "ct-cmds" }, ...cmds.map((c, i) => at(stats.length + i + 1, h("code", {}, c)))) : null,
       foot ? h("p", { class: "ct-foot" }, foot) : null,
     ];
-    const heroSlide = ({ id, group, notes, body }) => {
-      const el = h("section", { class: "slide ct ct-hero" }, h("span", { class: "ct-tag" }, "ILLUSTRATIVE"), ...body);
+    const heroSlide = ({ id, group, notes, body, tag = "ILLUSTRATIVE" }) => {
+      const el = h("section", { class: "slide ct ct-hero" }, h("span", { class: "ct-tag" }, tag), ...body);
       const n = el.querySelectorAll("[data-step]").length;
       const st = steps(el, n);
       return { id, group, notes, el, enter: st.enter, steps: st.steps, onNext: st.onNext, onPrev: st.onPrev };
@@ -359,12 +415,17 @@
     };
 
     // One slide: kicker (workflow · trigger · engine), heading, lede, ILLUSTRATIVE tag, evidence buttons, body.
-    const slide = ({ id, group, kicker, title, lede, ev = [], body, notes, cls = "", onStep, tick, enter }) => {
+    const slide = ({ id, group, kicker, title, lede, ev = [], body, notes, cls = "", onStep, tick, enter, measured, tag }) => {
       const kick = Array.isArray(kicker) ? [h("b", {}, kicker[0]), ...kicker.slice(1).flatMap(x => [" ", h("i", {}, x)])] : kicker;
+      const wrap = h("div", { class: "ct-body" }, body);
+      if (measured) {
+        const k = Math.max(0, ...[...wrap.querySelectorAll("[data-step]")].map(x => Number(x.dataset.step)));
+        wrap.append(measure(measured, k + 1));
+      }
       const el = h("section", { class: `slide ct ${cls}` },
-        h("span", { class: "ct-tag" }, "ILLUSTRATIVE"),
+        h("span", { class: "ct-tag" }, tag || (measured ? "MEASURED" : "ILLUSTRATIVE")),
         ev.length ? h("div", { class: "ct-ev" }, ...ev) : null,
-        head(kick, title, lede), h("div", { class: "ct-body" }, body));
+        head(kick, title, lede), wrap);
       const n = Math.max(0, ...[...el.querySelectorAll("[data-step]")].map(x => Number(x.dataset.step)));
       const onS = onStep || body?.ctStep;
       const st = steps(el, n, onS ? { onStep: onS } : undefined);
@@ -375,7 +436,7 @@
         ...(tick && { tick }),
       };
     };
-    return { em, at, steps, card, hero, heroSlide, tangle, split, pipeline, hub, lanes, boundary, term, timeline, race, grid, dash, trace, graphx, explorer, slide };
+    return { em, at, steps, card, measure, hero, heroSlide, tangle, split, pipeline, hub, lanes, boundary, term, timeline, race, grid, dash, trace, graphx, explorer, slide };
   };
 
   // ---------- sound (M to unmute) ----------
@@ -413,13 +474,43 @@
   };
 
   const BANDS = {
-    product: ["The compiler", "One markdown file in, a three-stage Azure DevOps pipeline out", "band-product"],
-    factory: ["The factory", "Twenty-six agentic workflows keep this repository moving", "band-factory"],
-    review: ["Reviewers", "Five specialists and two advisors read every pull request", "band-review"],
-    backlog: ["Gardeners", "Triage, plan, scout and prune the issue backlog", "band-backlog"],
-    improvers: ["Improvers", "Small, scheduled pull requests that raise the floor", "band-improvers"],
-    upstream: ["Keepers", "Pins, models, schemas and docs kept in step with upstream", "band-upstream"],
-    ops: ["Operations", "Unblock, attack and fence the whole system", "band-ops"],
+    product: ["One file, three guarded jobs", "45 markdown lines compile to a 1,785-line pipeline whose model never holds a write token", "band-product"],
+    factory: ["Agents opened 1,145 PRs", "26 workflows ran 8,123 times; which of them actually ship?", "band-factory"],
+    review: ["Reviewers ran 943 times", "Five reviewers read pull requests; which one carries the load?", "band-review"],
+    backlog: ["Gardeners ran 800 times", "Agents file most of the issues the gardeners tend; does the backlog stay small?", "band-backlog"],
+    improvers: ["Improvers merged 272 PRs", "Small scheduled fixes: which improvers land and which get declined?", "band-improvers"],
+    upstream: ["Keepers opened 760 PRs", "Version bumps and docs sync: what does keeping up cost reviewers?", "band-upstream"],
+    ops: ["Red team filed 16 issues", "Who watches the factory itself?", "band-ops"],
+  };
+
+  // Band headers: three measured stats replace the section map and reveal one per step (factory-metrics.md).
+  const GH_SRC = "GitHub API · 2026-03-06→12-11";
+  const HDR = {
+    product: { src: "ado-aw v0.54.0 compile · 2026-12-11", stats: [["45 → 1,785", "markdown lines → pipeline lines"], ["98 ms", "to compile it"], ["0", "write-token refs in model jobs"]] },
+    factory: { src: GH_SRC, stats: [["8,123", "workflow runs"], ["1,145", "PRs opened by agents (62%)"], ["563", "of them merged"]] },
+    review: { src: GH_SRC, stats: [["943", "reviewer runs on PRs"], ["360", "by review-rust alone"], ["68", "router dispatches since Jul 31"]] },
+    backlog: { src: GH_SRC, stats: [["424", "of 582 issues filed by agents"], ["588", "triage runs"], ["241", "agent issues closed not planned"]] },
+    improvers: { src: GH_SRC, stats: [["370", "improver PRs opened"], ["272", "merged (74%)"], ["22 / 22", "bash-lint PRs merged"]] },
+    upstream: { src: GH_SRC, stats: [["760", "keeper PRs opened"], ["284", "merged (37%)"], ["334", "AWF bumps, 71 merged"]] },
+    ops: { src: GH_SRC, stats: [["124", "red-team runs"], ["16", "issues filed, 13 completed"], ["1", "sous-chef run, then disabled"]] },
+  };
+  const headerStats = deck => {
+    for (const s of deck.slides) {
+      const cfg = s.header && HDR[s.group];
+      if (!cfg) continue;
+      const panel = D.h(
+        "div",
+        { class: "bh-meas" },
+        cfg.stats.map(([big, label], i) => D.h("div", { class: "bh-st", "data-step": i + 1 }, D.h("b", {}, big), D.h("span", {}, label))),
+        D.h("div", { class: "bh-src", "data-step": 1 }, `MEASURED · ${cfg.src}`)
+      );
+      s.el.querySelector(".bh-map")?.replaceWith(panel);
+      const r = D.reveal(panel, cfg.stats.length);
+      s.enter = r.enter;
+      s.onNext = r.onNext;
+      s.onPrev = r.onPrev;
+      s.steps = r.steps;
+    }
   };
 
   const TOURS = {
@@ -446,7 +537,7 @@
     },
   };
 
-  D.create({
+  const deck = D.create({
     scheme: "auto",
     width: 1920,
     height: 1080,
@@ -462,4 +553,5 @@
     captions: window.CracktroCaptions,
     voice: window.CracktroVoice,
   });
+  headerStats(deck);
 })();

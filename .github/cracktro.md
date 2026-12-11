@@ -67,7 +67,7 @@ Integrated: `cd site && npm run dev`, then `http://localhost:4321/ado-aw/cracktr
 - Tests: no host browser spec; use
   `node .agents/skills/cracktro/verify/smoke.mjs <deck-url>`.
 - Stories: unavailable (dossiers stay in ignored `.cracktro-work/`).
-- Evidence/refresh: `refresh/` helpers with `REPO=githubnext/ado-aw`.
+- Evidence/refresh: `refresh/` helpers with `REPO=githubnext/ado-aw`; measured figures come from `.github/cracktro/refresh/factory-metrics.md` (plan) and `factory-metrics.mjs` (query).
 
 ## Before publishing
 

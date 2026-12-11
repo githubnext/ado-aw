@@ -23,24 +23,25 @@ ado-aw, Azure DevOps, agentic workflows, compiler
 - ado-aw turns a markdown file into a three-stage Azure DevOps pipeline.
 - The second half of the deck tours the twenty-six agents that maintain ado-aw itself.
 
-### The compiler band opens with one markdown file in, a three-stage Azure DevOps pipeline out {#band-product}
-
-#### Notes
-
-illustrative
+### One file, three guarded jobs {#band-product}
 
 #### Summary
 
-Band header (The compiler): One markdown file in, a three-stage Azure DevOps pipeline out.
+Band claim: one short markdown file becomes a long pipeline in under a tenth of a second, and the jobs that run a model never reference the write token. Question: how does one file stay that safe?
 
 #### Keywords
 
-the compiler, band
+the compiler, measured, band
 
 #### Captions
 
-- The compiler: One markdown file in, a three-stage Azure DevOps pipeline out.
-- The next slides cover this part of ado-aw.
+- Start with the smallest unit: a single markdown file an author can read in a minute.
+- Compiled, it grows about forty times longer, and the part that thinks is fenced away from the part that writes.
+- So what exactly sits inside that pipeline?
+
+#### Visualization
+
+slide-type: header
 
 ### One markdown file declares the whole agent {#what-is-ado-aw}
 
@@ -118,24 +119,25 @@ init, compile, enable, run, audit
 - init adds the authoring agent; compile writes the pipeline.
 - enable, run and audit operate it from the same CLI.
 
-### The factory band opens with twenty-six agentic workflows keep this repository moving {#band-factory}
-
-#### Notes
-
-illustrative
+### Agents opened 1,145 PRs {#band-factory}
 
 #### Summary
 
-Band header (The factory): Twenty-six agentic workflows keep this repository moving.
+Band claim: the repository's own agentic workflows opened most of its pull requests and about half of those merged. Question: which workflows actually ship?
 
 #### Keywords
 
-the factory, band
+the factory, measured, band
 
 #### Captions
 
-- The factory: Twenty-six agentic workflows keep this repository moving.
-- The next slides cover this part of ado-aw.
+- Now turn the compiler's idea on its own repository.
+- Most of the pull requests here were not typed by a person, yet only about half of them landed.
+- Which of these workflows earn their keep?
+
+#### Visualization
+
+slide-type: header
 
 ### Twenty-six agents maintain the compiler {#workflow-inventory}
 
@@ -194,24 +196,25 @@ safe outputs, threat detection, hand-off
 - The agent lane proposes; the safe-output lane acts.
 - Threat detection sits between them on every run.
 
-### Reviewers band opens with five specialists and two advisors read every pull request {#band-review}
-
-#### Notes
-
-illustrative
+### Reviewers ran 943 times {#band-review}
 
 #### Summary
 
-Band header (Reviewers): Five specialists and two advisors read every pull request.
+Band claim: five reviewer workflows ran on pull requests 943 times, and one Rust reviewer did more than a third of that. Question: where does review effort concentrate?
 
 #### Keywords
 
-reviewers, band
+reviewers, measured, band
 
 #### Captions
 
-- Reviewers: Five specialists and two advisors read every pull request.
-- The next slides cover this part of ado-aw.
+- Every change in this repository gets read by machines before a person looks.
+- One reviewer re-runs on every push, so it carries far more load than its siblings.
+- Is that load spent where it matters?
+
+#### Visualization
+
+slide-type: header
 
 ### One /review fans out to five specialists {#review-fan-out}
 
@@ -270,24 +273,25 @@ prompts, evaluator, advisory
 - The evaluator stays quiet: no mentions, no references.
 - Each push replaces the previous comment.
 
-### Gardeners band opens with triage, plan, scout and prune the issue backlog {#band-backlog}
-
-#### Notes
-
-illustrative
+### Gardeners ran 800 times {#band-backlog}
 
 #### Summary
 
-Band header (Gardeners): Triage, plan, scout and prune the issue backlog.
+Band claim: agents file most issues in this repository, and triage, arborist and janitor workflows ran about 800 times to tend them. Question: does the backlog stay small?
 
 #### Keywords
 
-gardeners, band
+gardeners, measured, band
 
 #### Captions
 
-- Gardeners: Triage, plan, scout and prune the issue backlog.
-- The next slides cover this part of ado-aw.
+- Issues pile up faster when machines can file them too.
+- Here, nearly three of every four issues came from an agent, and most failure reports were closed as not planned.
+- Who keeps that pile in check?
+
+#### Visualization
+
+slide-type: header
 
 ### Triage labels every new issue from a fixed list {#triage-flow}
 
@@ -365,24 +369,25 @@ janitor, duplicates, consolidation
 - Bots file duplicates; janitors close them.
 - Title prefixes fence what each janitor may touch.
 
-### Improvers band opens with small, scheduled pull requests that raise the floor {#band-improvers}
-
-#### Notes
-
-illustrative
+### Improvers merged 272 PRs {#band-improvers}
 
 #### Summary
 
-Band header (Improvers): Small, scheduled pull requests that raise the floor.
+Band claim: six scheduled improver workflows opened 370 small pull requests and 272 merged. Question: which improvers land, and which get declined?
 
 #### Keywords
 
-improvers, band
+improvers, measured, band
 
 #### Captions
 
-- Improvers: Small, scheduled pull requests that raise the floor.
-- The next slides cover this part of ado-aw.
+- Small fixes, on a timer, every day.
+- Roughly three in four landed, but the rate swings widely from one improver to the next.
+- What separates a fix that merges from one that gets closed?
+
+#### Visualization
+
+slide-type: header
 
 ### Clippy-fixer turns warnings into one small PR {#clippy-fixer}
 
@@ -479,24 +484,25 @@ typed IR, ADO tasks, builders
 - One uncovered task per run.
 - Docs in, typed Rust out.
 
-### Keepers band opens with pins, models, schemas and docs kept in step with upstream {#band-upstream}
-
-#### Notes
-
-illustrative
+### Keepers opened 760 PRs {#band-upstream}
 
 #### Summary
 
-Band header (Keepers): Pins, models, schemas and docs kept in step with upstream.
+Band claim: version-bump and documentation workflows opened 760 pull requests and only 284 merged. Question: what does keeping up with upstream cost reviewers?
 
 #### Keywords
 
-keepers, band
+keepers, measured, band
 
 #### Captions
 
-- Keepers: Pins, models, schemas and docs kept in step with upstream.
-- The next slides cover this part of ado-aw.
+- Dependencies and docs drift every week.
+- The keepers propose constantly; fewer than two in five of their proposals land.
+- Where does all that churn go?
+
+#### Visualization
+
+slide-type: header
 
 ### Two updaters pin upstream versions and models {#awf-and-models}
 
@@ -555,24 +561,24 @@ documentation, AGENTS.md, README
 - One writes for people, one for agents.
 - Each opens at most one PR per run.
 
-### Operations band opens with unblock, attack and fence the whole system {#band-ops}
-
-#### Notes
-
-illustrative
+### Red team filed 16 issues {#band-ops}
 
 #### Summary
 
-Band header (Operations): Unblock, attack and fence the whole system.
+Band claim: a red-team workflow ran 124 times and filed 16 issues, while the unblocking sous-chef ran once and was switched off. Question: who watches the factory itself?
 
 #### Keywords
 
-operations, band
+operations, measured, band
 
 #### Captions
 
-- Operations: Unblock, attack and fence the whole system.
-- The next slides cover this part of ado-aw.
+- Last, the workflows that watch the other workflows.
+- Attacks are rare and mostly real; the helper meant to unstick pull requests barely ran.
+
+#### Visualization
+
+slide-type: header
 
 ### The sous chef keeps open pull requests moving {#pr-sous-chef}
 
