@@ -323,7 +323,7 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: highlight, annotation, direct-labels, reference-line, evidence-drill
 
-### Every run hands off between the same three lanes {#one-run}
+### 8,123 runs opened 1,569 PRs and issues: about one for every five runs {#one-run}
 
 #### Notes
 
@@ -331,16 +331,39 @@ illustrative
 
 #### Summary
 
-Each gh-aw run hands a proposal from the agent job to threat detection to safe-output jobs.
+Between 2026-03-06 and 2026-12-11 the gh-aw workflows in githubnext/ado-aw made 8,123 runs: 6,231 succeeded (77%), 1,175 were skipped and 717 ended otherwise. In the same window the agents opened 1,569 pull requests and issues (1,145 PRs, 424 issues), about one for every five runs, so at least 6,554 runs (81%) opened neither; 563 of the PRs merged, one for every 14 runs.
 
 #### Keywords
 
-safe outputs, threat detection, hand-off
+runs, pull requests, issues, merged, safe outputs, write lane, funnel, bar chart, measured, show evidence
 
 #### Captions
 
-- The agent lane proposes; the safe-output lane acts.
-- Threat detection sits between them on every run.
+- Follow one of those working runs to its end, and the surprise is how rarely it reaches anyone.
+- Most of the factory's motion stays inside the pipeline; only an occasional run leaves something a person has to read.
+- That occasional output is where humans come back in, so the next question is who reviews it.
+
+#### Steps
+
+- One grey bar holds all 8,123 runs, on the scale every later bar shares.
+- The bar splits by outcome: 6,231 succeeded (77%), 1,175 skipped, 717 ended otherwise.
+- The PRs and issues the agents opened grow beside it, 1,569 (1,145 PRs and 424 issues), and the peak reads that at least 6,554 runs (81%) opened neither.
+- 563 merged PRs close the funnel, one for every 14 runs.
+- The release: reviewers face 1,569 PRs and issues, not 8,123 runs.
+
+#### Reading
+
+[{"type":"text","text":"Between 2026-03-06 and 2026-12-11, gh-aw workflows in githubnext/ado-aw made 8,123 runs: 6,231 succeeded (77%), 1,175 were skipped and 717 ended with another conclusion. Over the same window agents opened 1,145 pull requests and 424 issues, 1,569 in total, about one for every five runs. Each PR or issue comes from one run, so at least 6,554 runs (81%) opened neither. 563 of the agent PRs merged, one for every 14 runs. PRs and issues are not linked to the run that opened them, so these are ratios rather than per-run rates; 211 of the 424 issues are [aw] failure reports, and comments, labels and reviews are not counted."},{"type":"table","caption":"gh-aw runs and the PRs and issues agents opened, githubnext/ado-aw, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Measure","Count","Share of runs"],"rows":[["Runs","8,123","100%"],["Succeeded","6,231","77%"],["Skipped","1,175","14%"],["Other conclusion","717","9%"],["PRs and issues opened","1,569","19%"],["Agent PRs","1,145","14%"],["Agent issues","424","5%"],["Runs that opened neither (lower bound)","6,554","81%"],["Merged agent PRs","563","7%"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: reveal, contrast
+techniques: bar-chart, custom:write-funnel
+composition: sequential
+animation: progressive-reveal, staged-transition
+devices: highlight, annotation, direct-labels, evidence-drill
 
 ### Reviewers ran 943 times {#band-review}
 
