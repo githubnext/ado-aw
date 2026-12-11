@@ -385,24 +385,35 @@ reviewers, measured, band
 
 slide-type: header
 
-### One /review fans out to five specialists {#review-fan-out}
-
-#### Notes
-
-illustrative
+### Re-running on every push, review-rust ran 360 times; its ready-only siblings about 120 each {#review-fan-out}
 
 #### Summary
 
-/review dispatches five specialist reviewers that share one capped safe-output block from pr-review-base.
+Five specialist reviewers share one review base, but the trigger sets their load: review-rust, which re-runs on every push, ran 360 times while the three ready-only reviewers ran 118 to 123 times each.
 
 #### Keywords
 
-/review, reviewers, fan-out, inline comments
+/review, reviewers, synchronize, ready_for_review, trigger cadence, bar chart
 
 #### Captions
 
-- Five reviewers, five distinct concerns.
-- They can comment or request changes, but never approve.
+- So where does the effort go? Watch what each reviewer waits for.
+- Reviewers that wake once per ready pull request move together; one that wakes on every push pulls far ahead.
+- And none of them can say yes; a verdict belongs to a different command.
+
+#### Reading
+
+[{"type":"text","text":"The trigger, not the code watched, sets review load: review-rust re-runs on every push and ran 360 times, about three times each of the three reviewers that run only when a pull request is marked ready (118 to 123), although all four watch src/**. Every reviewer can post at most 10 inline comments and one review, as COMMENT or REQUEST_CHANGES, never APPROVE."},{"type":"table","caption":"Reviewer workflow runs, githubnext/ado-aw, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Reviewer","Pull request trigger","Runs","Succeeded"],"rows":[["review-rust","ready_for_review, synchronize (every push)",360,254],["review-typescript","ready_for_review, synchronize (every push)",220,195],["review-security","ready_for_review",123,108],["review-compiler-contract","ready_for_review",122,106],["review-tests","ready_for_review",118,104]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, ranking
+narrative-pattern: reveal, contrast
+techniques: bar-chart
+composition: single
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### /risk weighs a pull request for breaking change {#risk-verdict}
 
