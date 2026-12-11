@@ -111,7 +111,7 @@ agent, detection, safe outputs, stages
 - Stage one proposes; it never holds a write token.
 - Stage two inspects the proposals, and stage three applies only what survives.
 
-### The raw token stops at the proxy {#credential-boundary}
+### 0 of 6 write-token references reach a job that runs a model {#credential-boundary}
 
 #### Notes
 
@@ -119,16 +119,40 @@ illustrative
 
 #### Summary
 
-ado-proxy holds the Stage 1 read token and answers scoped requests; the agent never sees a raw credential.
+The agent reaches Azure DevOps only through ado-proxy, a trusted sidecar that holds the read token and answers catalogued requests, while the write token is wired only into jobs that never run a model.
 
 #### Keywords
 
-ado-proxy, token, isolation, AWF
+ado-proxy, SC_READ_TOKEN, SC_WRITE_TOKEN, credential isolation, AWF, sidecar, least privilege, measured
 
 #### Captions
 
-- Requests cross the wall; the raw token never does.
-- The write token lives only in the third stage.
+- If the first stage never holds a write token, how does the agent read anything from Azure DevOps at all?
+- It asks a doorman: a sidecar keeps the credential and passes back answers, so a leaked prompt has nothing worth stealing.
+- And the compiled YAML backs that up line by line, which is why the next question is simply how you get from an idea to that pipeline.
+
+#### Steps
+
+- The Agent zone appears inside the AWF sandbox.
+- The ado-proxy zone appears across a dashed wall, holding the read token.
+- A work-item request crosses the wall while the raw token bounces off it.
+- A measured bar chart replaces the diagram: write-token references per job.
+- The Agent and Detection rows light up at zero.
+- The release line reports that the read token reaches only the ado-proxy step.
+
+#### Reading
+
+[{"type":"text","text":"In the azure-devops-mcp example compiled by ado-aw v0.54.0, the write token SC_WRITE_TOKEN is referenced 3 times in SafeOutputs and 3 times in Conclusion, and 0 times in Agent and Detection, the only two jobs that run a model. The read token SC_READ_TOKEN is projected into 1 of the Agent job's 35 steps, the one that starts ado-proxy; the AWF-wrapped copilot step receives none. The agent gets Azure DevOps responses, never a token."},{"type":"table","caption":"Credential references per job, examples/azure-devops-mcp.md compiled by ado-aw v0.54.0 on 2026-12-11","columns":["Job","Runs a model","SC_WRITE_TOKEN references","Steps receiving SC_READ_TOKEN"],"rows":[["Agent","yes",0,"1 of 35 (ado-proxy start)"],["Detection","yes",0,"0 of 16"],["SafeOutputs","no",3,"0 of 10"],["Conclusion","no",3,"0 of 6"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: contrast, reveal
+techniques: bar-chart, custom:boundary-map
+composition: sequential, juxtaposed
+animation: progressive-reveal, staged-transition
+devices: highlight, annotation, direct-labels
 
 ### Four commands take an idea to a running pipeline {#authoring-lifecycle}
 
