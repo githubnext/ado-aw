@@ -911,24 +911,43 @@ composition: single
 animation: progressive-reveal, staged-transition
 devices: annotation, highlight, direct-labels, evidence-drill
 
-### A red team attacks the compiler every two days {#red-team}
-
-#### Notes
-
-illustrative
+### Red-team findings close in a median 12 hours, but three have waited up to 189 days {#red-team}
 
 #### Summary
 
-red-team-security audits the compiler CTF-style every two days and files at most one issue.
+Of the issues red-team-security filed, 13 were closed as completed in a median of 12 hours, 8 within a day, but 3 High findings were still open at the snapshot after 59, 73 and 189 days; 12 were filed in April and May, only 4 since June.
 
 #### Keywords
 
-red team, security, CTF
+red team, security audit, time to close, open findings, timeline, dumbbell
 
 #### Captions
 
-- Probes cross into the compiler; write access stays out.
-- Findings leave as a single issue.
+- This one kept its clock, and most of what it found was closed the same day.
+- The quick closes are the easy half; the oldest finding has been waiting since June.
+- So what holds the line while a finding waits?
+
+#### Steps
+
+- One row per issue, a dot on the day it was filed (filled High, hollow Medium).
+- Bars grow to the day each issue was closed as completed: median 12 hours.
+- The 8 issues closed within a day light up; the slower ones dim.
+- Closed bars fade; three red bars run to the snapshot: 3 High issues still open, 59, 73 and 189 days.
+- 12 issues in April and May; 4 since June, 3 of them still open.
+
+#### Reading
+
+[{"type":"text","text":"red-team-security filed 16 issues between 2026-04-14 and 2026-10-13 (13 High, 3 Medium). By the 2026-12-11 snapshot 13 were closed as completed, with a median of 12 hours from filing to close and 8 closed within a day; 3 High issues were still open, 59, 73 and 189 days after filing. 12 issues were filed in April and May and 4 since June, 3 of which are still open. Who closed each issue, and whether a fix shipped, is not recorded here."},{"type":"table","caption":"Issues filed by red-team-security, githubnext/ado-aw, 2026-04-14 to 2026-12-11 (GitHub API)","columns":["Metric","Value"],"rows":[["Issues filed","16 (13 High, 3 Medium)"],["Closed as completed","13"],["Median filed to closed","12 hours"],["Closed within a day","8 of 13"],["Slowest closed","48 days (#209, Medium)"],["Still open at snapshot","3, all High"],["Open ages","59, 73 and 189 days"],["Filed April and May","12"],["Filed since June","4 (3 open)"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: temporal, comparison
+narrative-pattern: reveal, contrast
+techniques: timeline, dumbbell, big-number
+composition: single
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Five guardrails repeat across every workflow {#guardrails}
 
