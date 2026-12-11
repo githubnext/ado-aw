@@ -729,6 +729,10 @@ languages, Rust, TypeScript, lines of code, measured
 - One half turns markdown into pipelines; the other half runs inside them.
 - Count every line and the compiler side dwarfs everything else, four to one.
 
+#### Reading
+
+[{"type":"text","text":"Rust makes up 195,411 of the repository's 244,255 lines of Rust and TypeScript (80%): 178,409 in the compiler's src/, 16,664 in tests/ and 338 in the derive crate. The TypeScript ado-script runtime kit adds 48,844 lines. Docs and the site add markdown on top, excluded from the code total."},{"type":"table","caption":"Lines per language, githubnext/ado-aw main at 21f7578, 2026-12-11 (git ls-files, wc -l; generated *.gen.ts excluded)","columns":["Language and location","Lines"],"rows":[["Rust · src/","178,409"],["TypeScript · ado-script","48,844"],["Rust · tests/","16,664"],["Markdown · docs/","11,099"],["MDX · site","9,997"]]}]
+
 #### Visualization
 
 slide-type: data
@@ -758,6 +762,10 @@ modules, compile, safe outputs, architecture, measured
 - Open the source folder and one directory dominates.
 - Around it sit the write tools, the auditor and the query commands.
 - The translator alone is half the weight, and the write gate is the next biggest piece.
+
+#### Reading
+
+[{"type":"text","text":"main.rs declares 35 modules, yet src/compile holds 88,871 of the 178,409 Rust source lines (50%). safe_outputs comes second with 37,415 lines in 41 files; together the two hold 71%."},{"type":"table","caption":"Rust lines per src/ module, githubnext/ado-aw main at 21f7578, 2026-12-11 (git ls-files, wc -l)","columns":["Module","Lines","Share of src/"],"rows":[["src/compile","88,871","50%"],["src/safe_outputs","37,415","21%"],["src/*.rs top level","21,830","12%"],["src/audit","14,307","8%"],["src/ado","4,505","3%"],["src/inspect","4,142","2%"],["six smaller modules","7,339","4%"]]}]
 
 #### Visualization
 
@@ -789,6 +797,10 @@ tests, unit tests, integration tests, vitest, measured
 - The thinnest layer runs the whole compiler and lints what it produces.
 - Most checks, though, sit right next to the function they protect.
 
+#### Reading
+
+[{"type":"text","text":"The repository holds 5,028 tests. 3,456 of them (69%) are inline Rust unit tests in #[cfg(test)] modules beside the code they test, as in src/hash.rs; 1,233 are vitest cases for the TypeScript helpers and 339 are Rust integration tests in tests/. That is one test for every 49 lines of Rust and TypeScript."},{"type":"table","caption":"Test cases, githubnext/ado-aw main at 21f7578, 2026-12-11 (git grep for #[test] and #[tokio::test]; vitest it and test calls)","columns":["Layer","Tests","Share"],"rows":[["Rust · inline in src/","3,456","69%"],["TypeScript · vitest","1,233","25%"],["Rust · tests/ integration",339,"7%"]]}]
+
 #### Visualization
 
 slide-type: data
@@ -814,6 +826,10 @@ commits, authorship, agents, release-please, conventional commits, measured
 - Every change lands with a typed one-line label.
 - That label feeds an automatic release almost every three days.
 - Sort the authors and the people are outnumbered three to one by their own machines.
+
+#### Reading
+
+[{"type":"text","text":"Agents and bots wrote 893 of the 1,177 commits on main (76%) between 2026-03-06 and 2026-12-11; maintainers, counted together, wrote 284. 96% of commit subjects follow conventional commits, which release-please turned into 86 releases."},{"type":"table","caption":"Commits on githubnext/ado-aw main by author class, 2026-03-06 to 2026-12-11 (git log)","columns":["Author class","Commits","Share"],"rows":[["Agentic workflows (gh-aw)",567,"48%"],["Maintainers",284,"24%"],["Copilot coding agent",213,"18%"],["release-please",86,"7%"],["Dependabot",27,"2%"]]}]
 
 #### Visualization
 
