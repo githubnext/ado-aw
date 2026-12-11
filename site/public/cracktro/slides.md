@@ -736,7 +736,7 @@ schema, alignment, gh-aw
 - One field, traced across three panels.
 - No new issue while one is still open.
 
-### Two writers split the docs by audience {#docs-pair}
+### Two doc agents, one pace: an accepted change every 6 to 7 runs {#docs-pair}
 
 #### Notes
 
@@ -744,16 +744,38 @@ illustrative
 
 #### Summary
 
-docs-writer improves human docs; doc-freshness-check keeps agent-facing docs accurate and compact.
+docs-writer keeps the README and site current for people while doc-freshness-check keeps AGENTS.md and docs/ accurate for agents; counted by what lands, merged pull requests plus completed issues, both deliver at nearly the same pace.
 
 #### Keywords
 
-documentation, AGENTS.md, README
+documentation, AGENTS.md, README, acceptance rate, issue fallback
 
 #### Captions
 
-- One writes for people, one for agents.
-- Each opens at most one PR per run.
+- Schemas drift, but so does the prose around them. Who keeps the docs honest?
+- Two agents, one for people, one for agents. Count only pull requests and the agent writer looks far slower.
+- Count the issues maintainers finished and it keeps pace. Next, the agents that attack the factory itself.
+
+#### Steps
+
+- A card compares run counts: 1,261 every 4 hours against 661 every 8 hours.
+- Accepted bars appear with merged pull requests: 96 and 116; runs per merged PR read 10.9 against 6.9.
+- A highlighted segment adds 98 completed issues to the agent-docs bar; runs per accepted change read 5.9 against 6.9.
+- The closing line appears: judge a docs agent by what lands.
+
+#### Reading
+
+[{"type":"text","text":"Counted by what lands, the two doc agents keep the same pace: docs-writer needs 6.9 runs per merged PR, doc-freshness-check 5.9 runs per merged PR or completed issue (10.9 on PRs alone)."},{"type":"table","caption":"Doc agents in githubnext/ado-aw, 2026-03-06 to 2026-12-11 (GitHub API)","columns":["Metric","docs-writer","doc-freshness-check"],"rows":[["Runs",661,1261],["PRs opened",104,310],["PRs merged",96,116],["Issues filed","not separated",101],["Issues closed as completed","not separated",98],["Runs per merged PR","6.9","10.9"],["Runs per accepted change","6.9","5.9"]]}]
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: reveal, contrast
+techniques: bar-chart, stacked-bar, big-number
+composition: juxtaposed
+animation: progressive-reveal, staged-transition
+devices: annotation, highlight, direct-labels, predict-reveal, evidence-drill
 
 ### Red team filed 16 issues {#band-ops}
 
