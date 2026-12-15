@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: PR Security Reviewer
 emoji: "🔒"
 description: Diff-scoped security review of pull requests — injection, path traversal, token scope and network allowlist changes

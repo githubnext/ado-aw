@@ -21,7 +21,7 @@ use log::{info, warn};
 use rmcp::ErrorData as McpError;
 use rmcp::handler::server::router::tool::{ToolRoute, ToolRouter};
 use rmcp::handler::server::tool::ToolCallContext;
-use rmcp::model::{CallToolResult, Content, Tool};
+use rmcp::model::{CallToolResponse, CallToolResult, ContentBlock, Tool};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
@@ -111,6 +111,7 @@ fn build_custom_route(def: CustomToolDef) -> ToolRoute<SafeOutputs> {
                 arguments,
             )
             .await
+            .map(CallToolResponse::Complete)
         })
     })
 }
@@ -161,7 +162,7 @@ async fn record_custom_proposal(
     Ok(CallToolResult::success(
         acknowledgement
             .map(|message| {
-                vec![Content::text(
+                vec![ContentBlock::text(
                     serde_json::json!({ "result": message }).to_string(),
                 )]
             })

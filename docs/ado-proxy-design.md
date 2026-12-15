@@ -285,7 +285,7 @@ reintroduce the native dependency this runtime exists to avoid. Measured:
 | `node:20` | present (3.0.19) |
 
 With both CA and leaves generated on the host ahead of the engine, the engine
-needs no `openssl` at all and runs on `node:20-slim`. A restart is fail-closed:
+needs no `openssl` at all and runs on `node:26-slim`. A restart is fail-closed:
 the engine holds the material in memory only, so a dead container ends the run
 rather than silently serving a new CA the MCP does not trust.
 
@@ -357,7 +357,7 @@ classification or exfiltration-prevention system.
 The proxy ships as **`ado-proxy`**, a TypeScript bundle in
 `scripts/ado-script/`, packaged in `ado-script.zip` alongside the other
 `ado-script` bundles and already covered by the `supply-chain:` mirror. A host
-step bind-mounts the bundle into the existing `node:20-slim` image and starts
+step bind-mounts the bundle into the stock `node:26-slim` image and starts
 it before AWF. AWF's repeatable `--topology-attach` then dual-homes that
 container onto `awf-net`; no new image is built, published, pinned, or mirrored.
 

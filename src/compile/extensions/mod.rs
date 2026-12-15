@@ -70,7 +70,7 @@ pub struct McpgServerConfig {
 pub struct McpgGatewayConfig {
     pub port: u16,
     pub domain: String,
-    pub api_key: String,
+    pub agent_id: String,
     pub payload_dir: String,
 }
 

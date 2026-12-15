@@ -465,7 +465,7 @@ the codegen output.
 ## `ado-proxy`: the same contract, applied to policy
 
 `ado-proxy.js` is the credential-isolated Azure DevOps policy proxy. A host
-step mounts it into `node:20-slim`, and AWF attaches that externally launched
+step mounts it into `node:26-slim`, and AWF attaches that externally launched
 container to its internal network (see
 [`ado-proxy-design.md`](ado-proxy-design.md)). It is the
 one bundle that is a **long-running server** rather than a single-shot step: it
@@ -751,7 +751,7 @@ bundle**:
 When `filters:` lowers to non-empty checks, `AdoScriptExtension::declarations()`
 returns three typed `Declarations::setup_steps` entries for the Setup job:
 
-1. **`UseNode@1`** — installs Node 22.x LTS, capped at
+1. **`UseNode@1`** — installs Node 26.x LTS, capped at
    `timeoutInMinutes: 5`.
 2. **`curl` download + verify + extract** — fetches `checksums.txt`
    and `ado-script.zip` from the `githubnext/ado-aw` release matching
@@ -864,7 +864,7 @@ The IR-to-bash codegen that produces the gate step is
    `scripts/ado-script/src/poll/`. Reuse anything in `src/shared/`.
 2. Add a build script to `package.json`:
    ```json
-   "build:poll": "ncc build src/poll/index.ts -o .ado-build/poll -m -t && node -e \"const fs=require('node:fs'); fs.copyFileSync('.ado-build/poll/index.js','poll.js'); fs.rmSync('.ado-build/poll',{recursive:true,force:true});\""
+   "build:poll": "npm run build:ts && ncc build .ado-build/ts/poll/index.js -o .ado-build/poll -m -t && node -e \"const fs=require('node:fs'); fs.copyFileSync('.ado-build/poll/index.js','poll.js'); fs.rmSync('.ado-build/poll',{recursive:true,force:true});\""
    ```
    and extend `build` to also run it.
 3. Add vitest tests under `src/poll/__tests__/`.
@@ -884,9 +884,14 @@ npm ci                 # one-time
 npm run codegen        # regenerate types.gen.ts (compiles ado-aw first)
 npm test               # vitest unit tests
 npm run typecheck      # strict tsc --noEmit
-npm run build          # ncc-bundle all ado-script JS helpers
+npm run build          # compile TypeScript, then ncc-bundle the emitted JavaScript
 npm run test:smoke     # build + smoke test the bundles end-to-end
 ```
+
+The workspace requires Node.js 26 LTS. TypeScript 7's native `tsc` emits
+JavaScript into `.ado-build/ts/`; ncc bundles those files rather than using
+the removed TypeScript JavaScript compiler API. Individual bundle scripts
+run the same incremental compilation step, so they also work after a clean.
 
 The Rust-side E2E gate test compiles a real agent, extracts the
 emitted `GATE_SPEC`, and shells out to the bundled `gate.js`:

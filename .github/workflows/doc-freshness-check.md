@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: every 4h
 description: Maintains agent-facing documentation (AGENTS.md + docs/*) — keeps it accurate, well-structured for agent consumption, and context-efficient

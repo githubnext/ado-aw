@@ -339,12 +339,12 @@ fn runtimes() -> Vec<RuntimeCatalogEntry> {
         },
         RuntimeCatalogEntry {
             id: "node".to_string(),
-            default_version: Some("22.x".to_string()),
+            default_version: Some(crate::compile::NODE_VERSION.to_string()),
             description: "Node.js runtime support for the ado-aw compiler.".to_string(),
         },
         RuntimeCatalogEntry {
             id: "dotnet".to_string(),
-            default_version: Some("8.0.x".to_string()),
+            default_version: Some("11.0.x".to_string()),
             description: ".NET runtime support for the ado-aw compiler.".to_string(),
         },
     ]

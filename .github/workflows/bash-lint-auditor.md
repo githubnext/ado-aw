@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: daily on weekdays
 description: Audits bash bodies in compiled pipeline YAML, applies shellcheck-driven fixes, and opens a PR with the changes.

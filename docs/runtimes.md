@@ -88,7 +88,7 @@ runtimes:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `version` | string | Node.js version to install (e.g., `"22.x"`, `"20.x"`). Passed to `UseNode@1` `version`. Defaults to `"22.x"`. |
+| `version` | string | Node.js version to install (e.g., `"26.x"`, `"24.x"`). Passed to `UseNode@1` `version`. Defaults to `"26.x"`. |
 | `feed` | string | Handle of a `permissions.packages` feed that grants `npm`. Sets `NPM_CONFIG_REGISTRY` to the feed's canonical `npm/registry/` URL; the credential stays in the package proxy (see [`package-feeds.md`](package-feeds.md)). Mutually exclusive with `feed-url` and `config`. |
 | `public-registry` | `allow` \| `block` | `block` removes the public npm registry hosts from the AWF allowlist. Defaults to `allow`. |
 | `feed-url` | string | npm registry URL for a registry that needs no credential. Injects `NPM_CONFIG_REGISTRY` env var into the agent environment. Azure Artifacts URLs are migrated to `feed` by codemod 0009 (see [Package-feed credentials](#package-feed-credentials)). |
@@ -107,7 +107,7 @@ When enabled, the compiler:
 .NET runtime. Auto-installs the .NET SDK via `UseDotNet@2`, adds .NET ecosystem domains to the AWF network allowlist, and extends the bash command allow-list with `dotnet`.
 
 ```yaml
-# Simple enablement (installs default .NET SDK, currently 8.0.x)
+# Simple enablement (installs default .NET SDK, currently 11.0.x)
 runtimes:
   dotnet: true
 
@@ -133,7 +133,7 @@ runtimes:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `version` | string | .NET SDK version to install (e.g., `"8.0.x"`, `"9.0.x"`). Passed to `UseDotNet@2` `version` with `packageType: 'sdk'`. Defaults to `"8.0.x"`. The special value `"global.json"` (case-insensitive) emits `useGlobalJson: true` instead, which discovers and installs every SDK referenced by `global.json` files in the workspace. |
+| `version` | string | .NET SDK version to install (e.g., `"11.0.x"`, `"10.0.x"`). Passed to `UseDotNet@2` `version` with `packageType: 'sdk'`. Defaults to `"11.0.x"`. The special value `"global.json"` (case-insensitive) emits `useGlobalJson: true` instead, which discovers and installs every SDK referenced by `global.json` files in the workspace. |
 | `feed` | string | Handle of a `permissions.packages` feed that grants `nuget`. Writes a minimal `nuget.config` pointing at the feed's canonical `nuget/v3/index.json` when none exists; the credential stays in the package proxy (see [`package-feeds.md`](package-feeds.md)). Mutually exclusive with `feed-url` and `config`. |
 | `public-registry` | `allow` \| `block` | `block` removes the public nuget.org hosts from the AWF allowlist. Defaults to `allow`. |
 | `feed-url` | string | NuGet feed URL for a feed that needs no credential. When set, the compiler creates a minimal `nuget.config` if none exists. Azure Artifacts URLs are migrated to `feed` by codemod 0009 (see [Package-feed credentials](#package-feed-credentials)). |
@@ -150,7 +150,7 @@ way to pin the .NET SDK. The compiler enforces a single source of truth:
   `useGlobalJson: true` (no explicit `version:` input) so the install task
   walks the workspace for `global.json` files itself.
 - If no `version` is set and a `global.json` exists, the compiler does not
-  auto-promote — the default `"8.0.x"` is used. Opt in explicitly with the
+  auto-promote — the default `"11.0.x"` is used. Opt in explicitly with the
   sentinel.
 
 When enabled, the compiler:

@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Prompt Evaluator
 description: Performs an advisory base-versus-head review of ado-aw authoring prompt changes
 on:
@@ -80,7 +81,7 @@ safe-outputs:
   allowed-github-references: []
   activation-comments: false
   report-failure-as-issue: false
-  missing-tool:
+  report-missing-tool:
     create-issue: false
   report-incomplete:
     create-issue: false

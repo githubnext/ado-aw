@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Stale Bot Issue Janitor
 description: Closes superseded duplicate bot-authored issues — repeated [aw] failure reports and older recompile-fixture chore issues — keeping only the most recent of each
 on:

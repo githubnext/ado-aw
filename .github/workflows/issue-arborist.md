@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Issue Arborist
 description: Daily agent that clusters related ado-aw issues and links them into parent / sub-issue trees
 on:

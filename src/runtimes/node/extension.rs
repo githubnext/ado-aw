@@ -145,7 +145,9 @@ Node.js is installed and available. Use `node` to run scripts, \
 /// Build the typed [`TaskStep`] for installing Node.js. The version
 /// default ("22.x") matches the legacy emitter.
 fn node_install_task_step(config: &NodeRuntimeConfig) -> TaskStep {
-    let version = config.version().unwrap_or("22.x");
+    let version = config
+        .version()
+        .unwrap_or(crate::compile::NODE_VERSION);
     UseNode::new(version).into_step()
 }
 
@@ -236,8 +238,8 @@ mod tests {
         match &decl.agent_prepare_steps[0] {
             Step::Task(t) => {
                 assert_eq!(t.task, "UseNode@1");
-                assert_eq!(t.display_name, "Install Node.js 22.x");
-                assert_eq!(t.inputs.get("version").map(String::as_str), Some("22.x"));
+                assert_eq!(t.display_name, "Install Node.js 26.x");
+                assert_eq!(t.inputs.get("version").map(String::as_str), Some("26.x"));
             }
             other => panic!("expected Step::Task, got {other:?}"),
         }

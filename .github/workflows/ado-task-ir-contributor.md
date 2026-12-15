@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: every 4h
   workflow_dispatch: {}

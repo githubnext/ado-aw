@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: TypeScript Code Quality Reviewer
 emoji: "🟦"
 description: Reviews the ado-script TypeScript workspace for correctness, error handling and type safety, posting inline review comments

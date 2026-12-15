@@ -110,7 +110,7 @@ The compiler generates MCPG configuration JSON from the `mcp-servers:` front mat
   "mcpServers": {
     "safeoutputs": {
       "type": "stdio",
-      "container": "ghcr.io/github/gh-aw-firewall/agent:0.27.32",
+      "container": "ghcr.io/github/gh-aw-firewall/agent:0.29.30",
       "entrypoint": "/usr/local/bin/ado-aw",
       "entrypointArgs": ["mcp", "--enabled-tools", "noop", "/safeoutputs", "/path/to/workdir"],
       "mounts": [
@@ -141,7 +141,7 @@ The compiler generates MCPG configuration JSON from the `mcp-servers:` front mat
   "gateway": {
     "port": 8080,
     "domain": "awmg-mcpg",
-    "apiKey": "<gateway-api-key>",
+    "agentId": "<gateway-agent-id>",
     "payloadDir": "/tmp/gh-aw/mcp-payloads"
   }
 }
@@ -155,11 +155,17 @@ the stable container name AWF attaches to `awf-net`, which the agent uses to
 reach MCPG.
 
 Runtime placeholders (`${MCP_RUNNER_UID}`, `${MCP_RUNNER_GID}`,
-`${MCP_GATEWAY_API_KEY}`) are substituted by the pipeline (via `sed`, using
+`${MCP_GATEWAY_AGENT_ID}`) are substituted by the pipeline (via `sed`, using
 `id -u`/`id -g` on the Agent job's runner) before passing the config to
 MCPG on stdin. There is no `SAFE_OUTPUTS_PORT`/`SAFE_OUTPUTS_API_KEY`/
 `SAFE_OUTPUTS_BIND_ADDRESS` to substitute — SafeOutputs has no network
 listener at all (`--network none`).
+
+The gateway uses its native `agentId` authentication field, with a fresh secret
+identifier generated for each job. Its bind-mount allowlist is derived from the
+resolved server configuration, preserving each source's read-only or read-write
+mode rather than granting access to the runner filesystem. Mount sources cannot
+contain commas because the gateway's allowlist uses comma-separated entries.
 
 ## Pipeline Integration
 

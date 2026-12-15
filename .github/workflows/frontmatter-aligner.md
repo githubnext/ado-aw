@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: every 6 hours
   skip-if-match: "is:issue is:open label:frontmatter-alignment"

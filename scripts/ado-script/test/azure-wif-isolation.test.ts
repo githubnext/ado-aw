@@ -22,7 +22,7 @@ const repo = resolve(testDir, "../../..");
 const bundle = resolve(testDir, "../azure-wif-refresh.js");
 const dockerEnabled = process.env.ADO_AW_TEST_DOCKER === "1";
 const awfEnabled = process.env.ADO_AW_TEST_AWF === "1";
-const image = "node:20-slim";
+const image = "node:26-slim";
 
 interface PipelineStep {
   displayName?: string;
@@ -64,7 +64,7 @@ name: WIF isolation
 description: Credential-free isolation regression
 mcp-servers:
   fixture:
-    container: node:20-slim
+    container: node:26-slim
     args: [--user, "20001:20001"]
     azure-auth:
       service-connection: unused-test-connection

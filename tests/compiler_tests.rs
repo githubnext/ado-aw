@@ -199,7 +199,7 @@ fn test_compiled_output_no_unreplaced_markers() {
         "Compiled output should reference GitHub Releases for AWF"
     );
     assert!(
-        compiled.contains("AWF_VERSION='0.27.32'"),
+        compiled.contains("AWF_VERSION='0.29.30'"),
         "Compiled output should download the AWF version that provides strict topology isolation"
     );
     assert!(
@@ -2432,7 +2432,7 @@ Test.
         "the install and its verification must share one version"
     );
     assert!(
-        !compiled.contains("MCP_VERSION='2.8.1'"),
+        !compiled.contains("MCP_VERSION='2.11.1'"),
         "the compiler default must not survive an explicit override"
     );
 }
@@ -2518,12 +2518,12 @@ fn test_fixture_azure_devops_mcp_compiled_output() {
         "MCPG config should use container field"
     );
     assert!(
-        compiled.contains("node:20-slim"),
+        compiled.contains("node:26-slim"),
         "MCPG config should contain the container image"
     );
     assert!(
         compiled.contains("MCP_PACKAGE='@azure-devops/mcp'")
-            && compiled.contains("MCP_VERSION='2.8.1'")
+            && compiled.contains("MCP_VERSION='2.11.1'")
             && compiled.contains("expected $MCP_VERSION"),
         "the unversioned frontmatter form must use and verify the compiler default"
     );
@@ -3628,10 +3628,10 @@ Build and test .NET projects.
         "Should include UseDotNet@2 install task"
     );
 
-    // The default (no version specified) should pin to 8.0.x.
+    // The default (no version specified) should pin to 11.0.x.
     assert!(
-        compiled.contains("8.0.x"),
-        "Default version should be 8.0.x"
+        compiled.contains("11.0.x"),
+        "Default version should be 11.0.x"
     );
 
     // The dotnet command should be referenced (e.g. via the bash allow-list
@@ -3876,8 +3876,8 @@ safe-outputs:
         "should have Node install step"
     );
     assert!(
-        compiled.contains("version: 22.x"),
-        "should default to Node 22.x"
+        compiled.contains("version: 26.x"),
+        "should default to Node 26.x"
     );
 
     let _ = fs::remove_dir_all(&temp_dir);
@@ -5761,7 +5761,7 @@ fn test_debug_pipeline_includes_probe_step() {
         "Pipeline compiled with --debug-pipeline should contain initialize handshake"
     );
     assert!(
-        compiled.contains("MCPG_API_KEY: $(MCP_GATEWAY_API_KEY)"),
+        compiled.contains("MCPG_API_KEY: $(MCP_GATEWAY_AGENT_ID)"),
         "Pipeline compiled with --debug-pipeline should map MCPG_API_KEY env"
     );
 }
@@ -6078,7 +6078,7 @@ fn test_exec_context_pr_downloads_bundle_in_both_jobs_with_synth_mode() {
 /// When a user pins a Node version via `runtimes.node:` AND runtime imports
 /// are active, both extensions emit `UseNode@1` into the Agent job. ADO's
 /// `UseNode@1` prepends to PATH, so the LAST install wins. The ado-script
-/// extension must run in the `System` phase so its Node 22.x install lands
+/// extension must run in the `System` phase so its Node 26.x install lands
 /// FIRST, and the user's Runtime-phase `UseNode@1 20.x` lands second —
 /// the user's pinned version then wins on PATH for the rest of the job.
 #[test]
@@ -6090,8 +6090,8 @@ fn test_node_runtime_install_orders_after_ado_script_so_user_version_wins() {
     // is identifiable by its displayName; the user's runtime install
     // carries the explicit user-pinned versionSpec.
     let ado_script_install_idx = agent
-        .find("displayName: Install Node.js 22.x")
-        .expect("ado-script Node 22.x install step missing from Agent job");
+        .find("displayName: Install Node.js 26.x")
+        .expect("ado-script Node 26.x install step missing from Agent job");
     let user_runtime_install_idx = agent
         .find("displayName: Install Node.js 20.x")
         .expect("user runtime Node 20.x install step missing from Agent job");

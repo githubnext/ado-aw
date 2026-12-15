@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Issue Triage
 description: Labels new and unlabeled issues so the ado-aw backlog stays discoverable and triaged
 on:
@@ -13,6 +14,7 @@ permissions:
 network:
   allowed: [defaults, github]
 tools:
+  cli-proxy: false
   bash: false
   github:
     toolsets: [issues]

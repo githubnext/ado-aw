@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   slash_command:
     strategy: centralized

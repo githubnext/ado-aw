@@ -4,11 +4,7 @@ export type Capability = "discovery" | "core" | "repos" | "pipelines" | "boards"
 export type HostPolicy = "current-organization" | "sps-fallback";
 export type HttpMethod = "GET" | "OPTIONS";
 export type ResponsePolicy =
-  | "json"
-  | "filter-projects"
-  | "filter-resource-areas"
-  | "validate-project"
-  | "validate-project-and-repository";
+  "json" | "filter-projects" | "filter-resource-areas" | "validate-project" | "validate-project-and-repository";
 export type ScopePolicy =
   | "current-organization"
   | "allowed-resource-area"

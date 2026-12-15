@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: every 8h
 description: Runs cargo clippy across the workspace, applies a focused set of fixes for any warnings it surfaces, and opens a PR with the changes.

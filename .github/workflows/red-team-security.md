@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: every 2 days
 description: Red team security audit — scans the codebase for exploitable vulnerabilities CTF-style

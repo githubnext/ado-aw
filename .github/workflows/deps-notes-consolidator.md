@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Deps Release-Notes Consolidator
 description: Consolidates the per-release [deps-release-notes] issue backlog into a single canonical rolling issue per upstream dependency and closes the superseded ones
 on:

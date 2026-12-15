@@ -56,6 +56,7 @@ pub use common::ADO_PROXY_PUBLIC_CA_HOST_PATH;
 pub use common::AWF_VERSION;
 pub use common::HEADER_MARKER;
 pub use common::MCPG_VERSION;
+pub(crate) use common::NODE_VERSION;
 pub use common::normalize_source_path;
 pub use common::resolve_ado_organization_bash;
 pub use common::{DOWNLOAD_RELEASE_ASSET, download_release_asset_bash};

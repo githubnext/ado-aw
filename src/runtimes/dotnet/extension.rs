@@ -216,14 +216,14 @@ in the repository.\n"
 ///
 /// * `version: "global.json"` → `useGlobalJson: true`,
 /// * explicit version → `version: '<v>'`,
-/// * no version → `version: '8.0.x'` (compiler default).
+/// * no version → `version: '11.0.x'` (compiler default).
 fn dotnet_install_task_step(config: &DotnetRuntimeConfig) -> TaskStep {
     if config.use_global_json() {
         return UseDotNet::with_global_json()
             .with_display_name("Install .NET SDK (from global.json)")
             .into_step();
     }
-    let version = config.version().unwrap_or("8.0.x");
+    let version = config.version().unwrap_or("11.0.x");
     UseDotNet::with_version(version)
         .with_display_name(format!("Install .NET SDK {version}"))
         .into_step()
@@ -363,10 +363,10 @@ mod tests {
         match &decl.agent_prepare_steps[0] {
             Step::Task(t) => {
                 assert_eq!(t.task, "UseDotNet@2");
-                assert_eq!(t.display_name, "Install .NET SDK 8.0.x");
+                assert_eq!(t.display_name, "Install .NET SDK 11.0.x");
                 // packageType is the ADO default ("sdk") so the builder omits it
                 assert!(t.inputs.get("packageType").is_none());
-                assert_eq!(t.inputs.get("version").map(String::as_str), Some("8.0.x"));
+                assert_eq!(t.inputs.get("version").map(String::as_str), Some("11.0.x"));
                 assert!(!t.inputs.contains_key("useGlobalJson"));
             }
             other => panic!("expected Step::Task, got {other:?}"),

@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: weekly on monday
 description: Checks whether the list of Copilot-accessible models in src/inspect/catalog.rs is current; opens a PR when new models are available or old ones have been removed.

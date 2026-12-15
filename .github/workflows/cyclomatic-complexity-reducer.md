@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: daily on weekdays
 description: Identifies and refactors functions with high cyclomatic complexity using Clippy analysis

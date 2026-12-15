@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Test Quality Sentinel
 emoji: "🧪"
 description: Reviews test quality beyond coverage — implementation-detail tests, happy-path-only tests, test inflation and duplication

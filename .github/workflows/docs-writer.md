@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: every 8h
 description: Proactively improves human-facing docs — the README and the docs site (content + components) — then opens focused PRs

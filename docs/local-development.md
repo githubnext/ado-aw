@@ -4,6 +4,7 @@
 
 - Rust 1.94.0 or later
 - Git
+- Node.js 26 LTS and npm (bundled scripts, documentation, and slides)
 
 ## Build and test
 

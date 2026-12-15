@@ -820,7 +820,7 @@ comment-on-work-item, update-work-item, link-work-items and upload-workitem-atta
         let temporary_id = self.write_create_work_item_proposal(sanitized).await?;
         let canonical = temporary_id.canonical();
         info!("Work item queued for creation as {}", canonical);
-        let mut response = CallToolResult::success(vec![Content::text(format!(
+        let mut response = CallToolResult::success(vec![ContentBlock::text(format!(
             "Work item queued for creation. Use temporary ID {canonical} as work_item_id in later safe-output calls."
         ))]);
         response.structured_content = Some(serde_json::json!({
@@ -1043,7 +1043,7 @@ processing. Target restrictions may apply based on pipeline configuration."
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
         info!("Comment queued for work item {}", result.work_item_id);
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Comment queued for work item {}. The comment will be posted during safe output processing.",
             result.work_item_id
         ))]))
@@ -1070,7 +1070,7 @@ and only the fields you want to update."
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
         info!("Work item update queued for #{}", result.id);
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Work item #{} update queued. Changes will be applied during safe output processing.",
             result.id
         ))]))
@@ -1178,7 +1178,7 @@ Returns a generated temporary_id that can be passed as pull_request_id to later 
             .map_err(anyhow_to_mcp_error)?;
 
         let canonical = temporary_id.canonical();
-        let mut response = CallToolResult::success(vec![Content::text(format!(
+        let mut response = CallToolResult::success(vec![ContentBlock::text(format!(
             "PR request saved for repository '{}'. Patch file: {}. Use temporary ID {} as pull_request_id in later update-pr calls.",
             repository, result.patch_file, canonical
         ))]);
@@ -1218,7 +1218,7 @@ structured output that should be visible in the project wiki."
         let _ = self.write_safe_output_file(&result).await;
 
         info!("Wiki page edit queued: '{}'", result.path);
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Wiki page edit queued for '{}'. The page will be created or updated during safe output processing.",
             result.path
         ))]))
@@ -1255,7 +1255,7 @@ structured output that should be visible in the project wiki."
         let _ = self.write_safe_output_file(&result).await;
 
         info!("Wiki page creation queued: '{}'", result.path);
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Wiki page creation queued for '{}'. The page will be created during safe output processing.",
             result.path
         ))]))
@@ -1283,7 +1283,7 @@ The comment will be posted during safe output processing."
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
         info!("PR comment queued for PR #{}", result.pull_request_id);
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Comment queued for PR #{}. The comment will be posted during safe output processing.",
             result.pull_request_id
         ))]))
@@ -1310,7 +1310,7 @@ create-work-item call in the same run. The link will be created during safe outp
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Link queued: work item #{} → #{} ({}). The link will be created during safe output processing.",
             result.source_id, result.target_id, result.link_type
         ))]))
@@ -1336,7 +1336,7 @@ and template parameters."
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Build queued for pipeline {}. The build will be triggered during safe output processing.",
             result.pipeline_id
         ))]))
@@ -1358,7 +1358,7 @@ The tag will be created during safe output processing."
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Git tag '{}' queued. The tag will be created during safe output processing.",
             result.tag_name
         ))]))
@@ -1381,7 +1381,7 @@ The tag will be added during safe output processing."
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Build tag '{}' queued for build #{}. The tag will be added during safe output processing.",
             result.tag, result.build_id
         ))]))
@@ -1401,7 +1401,7 @@ pull request. The branch will be created during safe output processing."
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Branch '{}' queued for creation. The branch will be created during safe output processing.",
             result.branch_name
         ))]))
@@ -1427,7 +1427,7 @@ Changes will be applied during safe output processing."
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "PR #{} '{}' operation queued. Changes will be applied during safe output processing.",
             result.pull_request_id, result.operation
         ))]))
@@ -1454,7 +1454,7 @@ restrictions may apply."
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Attachment '{}' queued for work item #{}. The file will be uploaded during safe output processing.",
             result.file_path, result.work_item_id
         ))]))
@@ -1599,7 +1599,7 @@ apply per the workflow's safe-outputs config."
             Some(id) => format!("build #{}", id),
             None => "the current build".to_string(),
         };
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Artifact '{}' queued from file '{}' ({} bytes) for {}. The file will be uploaded during safe output processing.",
             result.artifact_name, result.file_path, file_size, build_desc
         ))]))
@@ -1719,7 +1719,7 @@ restrictions may apply per the workflow's safe-outputs config."
             Some(id) => format!("build #{}", id),
             None => "the current build".to_string(),
         };
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Pipeline artifact '{}' queued from file '{}' ({} bytes) for {}. The artifact will appear in the Artifacts tab after safe output processing.",
             result.artifact_name, result.file_path, file_size, build_desc
         ))]))
@@ -1745,7 +1745,7 @@ submitted during safe output processing. Requires 'allowed-events' to be configu
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "PR review '{}' queued for PR #{}. The review will be submitted during safe output processing.",
             result.event, result.pull_request_id
         ))]))
@@ -1770,7 +1770,7 @@ Provide the PR ID, thread ID, and reply content. The reply will be posted during
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Reply queued for thread #{} on PR #{}. The reply will be posted during safe output processing.",
             result.thread_id, result.pull_request_id
         ))]))
@@ -1794,7 +1794,7 @@ The status change will be applied during safe output processing."
         self.write_safe_output_file(&result).await.map_err(|e| {
             anyhow_to_mcp_error(anyhow::anyhow!("Failed to write safe output: {}", e))
         })?;
-        Ok(CallToolResult::success(vec![Content::text(format!(
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Thread #{} status change to '{}' queued for PR #{}. The change will be applied during safe output processing.",
             result.thread_id, result.status, result.pull_request_id
         ))]))
@@ -1825,8 +1825,8 @@ agent attempted work but couldn't finish (e.g., API timeouts, build failures, re
 // Implement the server handler
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for SafeOutputs {
-    fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_instructions("A set of tools that generate SafeOutput compatible results.")
     }
 }

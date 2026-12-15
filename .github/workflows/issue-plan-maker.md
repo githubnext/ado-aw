@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   slash_command:
     strategy: centralized
@@ -11,6 +12,7 @@ permissions:
   pull-requests: read
   copilot-requests: write
 tools:
+  cli-proxy: false
   bash: false
   github:
     toolsets: [default]

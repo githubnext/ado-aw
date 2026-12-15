@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ModuleKind, ScriptTarget, transpileModule } from "typescript";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const sourceEntryPath = resolve(__dirname, "../index.ts");
@@ -54,17 +53,7 @@ export type RunOptions = {
 };
 
 export function runImportSource(target: string, options: RunOptions = {}): RunResult {
-  const runnerPath = resolve(dirname(target), "__runtime-import-runner.mjs");
-  const compiled = transpileModule(readFileSync(sourceEntryPath, "utf8"), {
-    compilerOptions: {
-      module: ModuleKind.ES2022,
-      target: ScriptTarget.ES2022,
-    },
-  }).outputText;
-
-  writeFileSync(runnerPath, compiled, "utf8");
-
-  const args = [runnerPath, target];
+  const args = [sourceEntryPath, target];
   if (options.base !== undefined) {
     args.push("--base", options.base);
   }

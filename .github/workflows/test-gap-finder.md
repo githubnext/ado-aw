@@ -1,4 +1,5 @@
 ---
+model-routing: false
 on:
   schedule: weekly on monday around 06:00
 description: Analyzes test coverage and contributes missing test cases through focused pull requests

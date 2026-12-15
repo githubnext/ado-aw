@@ -66,8 +66,8 @@ jobs:
 
       - task: UseNode@1
         inputs:
-          version: "20.x"
-        displayName: Use Node.js 20
+          version: "26.x"
+        displayName: Use Node.js 26
 
       - script: |
           set -euo pipefail
@@ -96,8 +96,8 @@ jobs:
 
       - task: UseNode@1
         inputs:
-          version: "20.x"
-        displayName: Use Node.js 20
+          version: "26.x"
+        displayName: Use Node.js 26
 
       - script: |
           set -euo pipefail
@@ -138,8 +138,8 @@ jobs:
 
       - task: UseNode@1
         inputs:
-          version: "20.x"
-        displayName: Use Node.js 20
+          version: "26.x"
+        displayName: Use Node.js 26
 
       - script: |
           set -euo pipefail
@@ -187,8 +187,8 @@ jobs:
 
       - task: UseNode@1
         inputs:
-          version: "20.x"
-        displayName: Use Node.js 20
+          version: "26.x"
+        displayName: Use Node.js 26
 
       - script: |
           set -euo pipefail
@@ -225,8 +225,8 @@ jobs:
 
       - task: UseNode@1
         inputs:
-          version: "20.x"
-        displayName: Use Node.js 20
+          version: "26.x"
+        displayName: Use Node.js 26
 
       - script: |
           set -euo pipefail

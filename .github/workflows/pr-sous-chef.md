@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: PR Sous Chef
 emoji: "👨‍🍳"
 description: Keeps open non-draft PRs moving by posting targeted Copilot nudges, resolving answered review threads and pushing formatter fixes

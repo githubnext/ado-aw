@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Compiler Contract Reviewer
 emoji: "🏗️"
 description: Enforces ado-aw's compiler contracts — front-matter and safe-output schemas, typed IR, generated-artifact drift, and documentation sync

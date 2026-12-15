@@ -1,4 +1,5 @@
 ---
+model-routing: false
 name: Rust Code Quality Reviewer
 emoji: "🦀"
 description: Reviews Rust changes for correctness, error handling and maintainability, posting inline review comments

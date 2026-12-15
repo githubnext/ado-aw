@@ -4281,8 +4281,8 @@ mkdir -p "$AGENT_TEMP/staging"
 
 # Generate MCPG API key early so it's available as an ADO secret variable
 # for both the MCPG config and the agent's mcp-config.json
-MCP_GATEWAY_API_KEY=$(openssl rand -base64 45 | tr -d '/+=')
-echo "##vso[task.setvariable variable=MCP_GATEWAY_API_KEY;issecret=true]$MCP_GATEWAY_API_KEY"
+MCP_GATEWAY_AGENT_ID=$(openssl rand -base64 45 | tr -d '/+=')
+echo "##vso[task.setvariable variable=MCP_GATEWAY_AGENT_ID;issecret=true]$MCP_GATEWAY_AGENT_ID"
 
 # Export gateway port and domain as pipeline variables (matching gh-aw pattern).
 # These duplicate the compile-time values baked into the YAML, but MCPG's
@@ -4538,7 +4538,7 @@ shell_script! {
     /// list; the static body converts them to a quoted Bash argument array.
     ///
     /// Uses:
-    /// - the pipeline variables `MCP_GATEWAY_API_KEY` (secret) and
+    /// - the pipeline variables `MCP_GATEWAY_AGENT_ID` (secret) and
     ///   `ADO_PROXY_IP` (from the optional ado-proxy startup step) as
     ///   externals routed via `env:`, so the secret is not baked into the
     ///   emitted YAML prelude
@@ -4552,7 +4552,7 @@ shell_script! {
         interpreter: Bash,
         bindings: [MCPG_CONTAINER, MCPG_IMAGE, MCPG_PORT, MCPG_DOMAIN],
         externals: [
-            MCP_GATEWAY_API_KEY, ADO_PROXY_IP,
+            MCP_GATEWAY_AGENT_ID, ADO_PROXY_IP,
             MCPG_ENV_NAMES, MCPG_REQUIRED_ENV_NAMES
         ],
         fragments: [],
@@ -4563,7 +4563,7 @@ MCP_RUNNER_GID=$(id -g)
 MCPG_CONFIG=$(sed \
   -e "s|\${MCP_RUNNER_UID}|$MCP_RUNNER_UID|g" \
   -e "s|\${MCP_RUNNER_GID}|$MCP_RUNNER_GID|g" \
-  -e "s|\${MCP_GATEWAY_API_KEY}|$MCP_GATEWAY_API_KEY|g" \
+  -e "s|\${MCP_GATEWAY_AGENT_ID}|$MCP_GATEWAY_AGENT_ID|g" \
   -e "s|\${ADO_PROXY_IP}|${ADO_PROXY_IP:-}|g" \
   /tmp/awf-tools/staging/mcpg-config.json)
 
@@ -4632,6 +4632,22 @@ for MCPG_ENV_NAME in $MCPG_ENV_NAMES; do
   MCPG_DOCKER_ENV_ARGS+=(-e "$MCPG_ENV_NAME")
 done
 
+# Grant only the bind sources and access modes in the resolved configuration.
+MCPG_ALLOWED_MOUNT_ROOTS=$(printf '%s' "$MCPG_CONFIG" | python3 -c '
+import json
+import sys
+
+roots = {}
+for server in json.load(sys.stdin)["mcpServers"].values():
+    for mount in server.get("mounts", []):
+        source, destination, mode = mount.rsplit(":", 2)
+        if "," in source:
+            raise ValueError("MCPG bind-mount sources cannot contain commas")
+        if source not in roots or mode == "rw":
+            roots[source] = mode
+print(",".join(source + ":" + roots[source] for source in sorted(roots)))
+') || exit 1
+
 # Start MCPG on Docker's bridge network. AWF attaches this named,
 # trusted container to its internal network after creating awf-net.
 # The Docker socket mount is required because MCPG spawns stdio-based MCP
@@ -4647,7 +4663,8 @@ echo "$MCPG_CONFIG" | docker run -i --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e MCP_GATEWAY_PORT="$MCPG_PORT" \
   -e MCP_GATEWAY_DOMAIN="$MCPG_DOMAIN" \
-  -e MCP_GATEWAY_API_KEY="$MCP_GATEWAY_API_KEY" \
+  -e MCP_GATEWAY_AGENT_ID="$MCP_GATEWAY_AGENT_ID" \
+  -e MCP_GATEWAY_ALLOWED_MOUNT_ROOTS="$MCPG_ALLOWED_MOUNT_ROOTS" \
   "${MCPG_DOCKER_ENV_ARGS[@]}" \
   "$MCPG_IMAGE" \
   --routed --listen "0.0.0.0:$MCPG_PORT" --config-stdin --log-dir /tmp/gh-aw/mcp-logs \
@@ -4728,8 +4745,8 @@ fn start_mcpg_step(
         .bind_text("MCPG_DOMAIN", MCPG_DOMAIN)
         .into_step("Start MCP Gateway (MCPG)")
         .with_env(
-            "MCP_GATEWAY_API_KEY",
-            EnvValue::pipeline_var("MCP_GATEWAY_API_KEY"),
+            "MCP_GATEWAY_AGENT_ID",
+            EnvValue::pipeline_var("MCP_GATEWAY_AGENT_ID"),
         )
         .with_env("ADO_PROXY_IP", EnvValue::pipeline_var("ADO_PROXY_IP"))
         .with_env(
@@ -7181,7 +7198,7 @@ fn verify_mcp_backends_step() -> BashStep {
     ShellScript::new(&VERIFY_MCP_BACKENDS)
         .bind("MCPG_PORT", Binding::number(MCPG_PORT.into()))
         .into_step("Verify MCP backends")
-        .with_env("MCPG_API_KEY", EnvValue::pipeline_var("MCP_GATEWAY_API_KEY"))
+        .with_env("MCPG_API_KEY", EnvValue::pipeline_var("MCP_GATEWAY_AGENT_ID"))
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -8708,6 +8725,46 @@ safe-outputs:
         assert!(step.script.contains("MCPG_DOCKER_ENV_ARGS+=(-e"));
         assert!(step.script.contains("\"${MCPG_DOCKER_ENV_ARGS[@]}\""));
         assert!(!step.script.contains("DEST_TOKEN=\"$SOURCE_TOKEN\""));
+    }
+
+    #[test]
+    fn mcpg_mount_allowlist_preserves_configured_sources_and_modes() {
+        let step = start_mcpg_step(&McpgLaunchEnvironment::default(), None).unwrap();
+        let start = step.script.find("MCPG_ALLOWED_MOUNT_ROOTS=").unwrap();
+        let end = step.script[start..].find("\n# Start MCPG").unwrap() + start;
+        let script = format!(
+            "{}\nprintf '%s' \"$MCPG_ALLOWED_MOUNT_ROOTS\"\n",
+            &step.script[start..end]
+        );
+        let run = |mounts: serde_json::Value| {
+            std::process::Command::new("bash")
+                .args(["-c", &script])
+                .env(
+                    "MCPG_CONFIG",
+                    serde_json::json!({
+                        "mcpServers": {
+                            "first": { "mounts": mounts },
+                            "second": { "mounts": ["/outside/work:/work:rw"] },
+                            "remote": { "type": "http", "url": "https://example.com/mcp" }
+                        }
+                    })
+                    .to_string(),
+                )
+                .output()
+                .unwrap()
+        };
+        let output = run(serde_json::json!([
+            "/outside/tool:/tool:ro",
+            "/outside/work:/input:ro"
+        ]));
+        assert!(output.status.success());
+        assert_eq!(
+            String::from_utf8(output.stdout).unwrap(),
+            "/outside/tool:ro,/outside/work:rw"
+        );
+        let output = run(serde_json::json!(["/outside/with,comma:/input:ro"]));
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("cannot contain commas"));
     }
 
     // ── split_yaml_step_sequence ───────────────────────────────────────────

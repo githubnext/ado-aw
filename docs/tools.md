@@ -86,7 +86,7 @@ tools:
 # With scoping options
 tools:
   azure-devops:
-    version: 2.8.1                                  # Optional exact-semver override
+    version: 2.11.1                                 # Optional exact-semver override
     toolsets: [repositories, work-items, core]      # MCP-native toolset groups
     allowed: [wit_get_work_item, core_list_projects] # Explicit tool allow-list
     org: myorg                                       # Optional override (inferred from git remote)
@@ -96,7 +96,7 @@ When enabled, the compiler:
 - Requires `permissions.read` as the trusted proxy's token source
 - Installs `@azure-devops/mcp` on the runner at the compiler-pinned version
   (or the exact semantic version set with `version:`) and mounts it read-only
-  into an unchanged `node:20-slim` container; the isolated container needs no
+  into a stock `node:26-slim` container; the isolated container needs no
   npm registry access
 - Runs that container on an internal network with `dev.azure.com` redirected
   to `ado-proxy` and a public interception CA trusted only by that process

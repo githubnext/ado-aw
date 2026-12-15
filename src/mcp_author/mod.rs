@@ -370,8 +370,8 @@ impl Default for AuthorMcp {
 
 #[tool_handler]
 impl ServerHandler for AuthorMcp {
-    fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_instructions("Read-only ado-aw authoring and debugging tools.")
     }
 }
