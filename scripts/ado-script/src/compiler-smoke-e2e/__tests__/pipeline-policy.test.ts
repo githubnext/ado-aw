@@ -75,6 +75,17 @@ describe("candidate orchestrator trigger policy", () => {
     expect(download?.script).toContain("ado-aw-linux-x64");
   });
 
+  it("fetches release assets through the retrying download helper", () => {
+    const helper = "bash tests/smoke/download-release-asset.sh";
+    const released = steps.find((step) => step.displayName === "Download latest released ado-aw");
+    const pkg = steps.find((step) => step.displayName === "Package candidate compiler supply chain");
+    expect(released?.script).toContain(helper);
+    expect(pkg?.script?.split(helper).length).toBe(3);
+    expect(readFileSync(resolve(smokeDir, "download-release-asset.sh"), "utf8")).toContain(
+      "--retry-all-errors",
+    );
+  });
+
   it("passes the compiler source and exactly one definition id per lane to the harness", () => {
     const run = steps.find((step) => step.displayName?.startsWith("Run all smoke cases"));
     const env = run?.env ?? {};

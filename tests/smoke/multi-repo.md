@@ -6,7 +6,6 @@ pool:
   vmImage: ubuntu-22.04
 engine:
   id: copilot
-  model: gpt-5-mini
   timeout-minutes: 5
 permissions:
   read: ado-aw-ci-read

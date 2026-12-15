@@ -1193,6 +1193,10 @@ fn copilot_install_from_github_release(base_url: &str, display_name: &str) -> Re
     let install_body = ShellScript::new(&COPILOT_INSTALL_GITHUB_RELEASE)
         .bind_text("BASE_URL", base_url)
         .bind("AGENT_TEMP_DIR", Binding::ado_macro("Agent.TempDirectory"))
+        .fragment(
+            "download_helper",
+            crate::compile::download_release_asset_bash(),
+        )
         .render();
     let install_indented = indent_bash_body(&install_body);
 
@@ -1327,9 +1331,11 @@ shell_script! {
         interpreter: Bash,
         bindings: [BASE_URL, AGENT_TEMP_DIR],
         externals: [],
-        fragments: [],
+        fragments: [download_helper],
+        phases: [download_helper = crate::compile::DOWNLOAD_RELEASE_ASSET],
         body: r###"
 set -euo pipefail
+# ado-aw:fragment download_helper
 TARBALL_NAME="copilot-linux-x64.tar.gz"
 TARBALL_URL="$BASE_URL/$TARBALL_NAME"
 CHECKSUMS_URL="$BASE_URL/SHA256SUMS.txt"
@@ -1338,8 +1344,8 @@ TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT
 mkdir -p "$TOOLS_DIR" /tmp/awf-tools
 
-curl -fsSL --retry 3 --retry-delay 5 -o "$TEMP_DIR/SHA256SUMS.txt" "$CHECKSUMS_URL"
-curl -fsSL --retry 3 --retry-delay 5 -o "$TEMP_DIR/$TARBALL_NAME" "$TARBALL_URL"
+download_release_asset "$CHECKSUMS_URL" "$TEMP_DIR/SHA256SUMS.txt"
+download_release_asset "$TARBALL_URL" "$TEMP_DIR/$TARBALL_NAME"
 
 EXPECTED_CHECKSUM=$(awk -v fname="$TARBALL_NAME" '$2 == fname {print $1; exit}' "$TEMP_DIR/SHA256SUMS.txt" | tr 'A-F' 'a-f')
 if [ -z "$EXPECTED_CHECKSUM" ]; then
@@ -2283,6 +2289,28 @@ mod tests {
             "latest should resolve via latest release URL"
         );
         assert!(result.contains("Install Copilot CLI (latest)"));
+    }
+
+    #[test]
+    fn github_release_install_retries_every_http_error() {
+        // Plain --retry treats a non-standard status (the 618 seen on the
+        // pool network path) as final; both downloads must use the helper
+        // that adds --retry-all-errors, and the checksum gate must remain.
+        let (fm, _) = parse_markdown(
+            "---\nname: test\ndescription: test\nengine:\n  id: copilot\n  version: '1.0.34'\n---\n",
+        )
+        .unwrap();
+        let result = Engine::Copilot
+            .install_steps(&fm.engine, &fm.target, None)
+            .unwrap();
+        assert!(result.contains("--retry-all-errors"), "{result}");
+        assert!(result.contains(r#"download_release_asset "$CHECKSUMS_URL" "#));
+        assert!(result.contains(r#"download_release_asset "$TARBALL_URL" "#));
+        assert!(
+            !result.contains("curl -fsSL"),
+            "no release download may bypass the retrying helper: {result}"
+        );
+        assert!(result.contains("checksum verification failed"));
     }
 
     #[test]

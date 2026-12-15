@@ -1195,85 +1195,18 @@ pub fn lower_repos(items: &[ReposItem]) -> Result<LoweredRepos> {
             continue;
         }
 
-        let (name, alias, repo_type, repo_ref, endpoint, organization, do_checkout, fetch_opts) =
-            match item {
-                ReposItem::Shorthand(s) => {
-                    let (alias, name) = parse_shorthand(s)?;
-                    (
-                        name,
-                        alias,
-                        "git".to_string(),
-                        "refs/heads/main".to_string(),
-                        None,
-                        None,
-                        true,
-                        CheckoutFetchOpts::default(),
-                    )
-                }
-                ReposItem::Full(entry) => {
-                    let alias = match &entry.alias {
-                        Some(a) => a.clone(),
-                        None => derive_alias(&entry.name)?,
-                    };
-                    (
-                        entry.name.clone(),
-                        alias,
-                        entry.repo_type.clone(),
-                        entry.repo_ref.clone(),
-                        entry.endpoint.clone(),
-                        entry.organization.clone(),
-                        entry.checkout,
-                        CheckoutFetchOpts {
-                            fetch_depth: entry.fetch_depth,
-                            fetch_tags: entry.fetch_tags,
-                        },
-                    )
-                }
-            };
+        let ResolvedRepoItem {
+            name,
+            alias,
+            repo_type,
+            repo_ref,
+            endpoint,
+            organization,
+            do_checkout,
+            fetch_opts,
+        } = resolve_repo_item(item)?;
 
-        // Reject aliases that aren't safe as a single path segment. The alias
-        // is used unquoted as an ADO `checkout:` value / repository resource
-        // name AND (issue #1413) appended to `$(Build.SourcesDirectory)` inside
-        // a double-quoted bash argument in the prepare-pr-base step. An explicit
-        // `alias=org/repo` (or a repo name whose trailing segment carries odd
-        // characters) could otherwise embed `"`, `$`, `` ` ``, `\`, or a newline
-        // and break the generated shell. `is_safe_path_segment` is the same
-        // allowlist the runtime MCP server applies to a repository alias.
-        if !crate::validate::is_safe_path_segment(&alias) {
-            anyhow::bail!(
-                "Repository alias '{}' contains characters that are not allowed. \
-                Aliases must be a single path segment matching [A-Za-z0-9._-] (no \
-                path separators, leading dot, or shell metacharacters). Set an \
-                explicit `alias:` (or `alias=org/repo` shorthand) with a safe name.",
-                alias
-            );
-        }
-
-        // Reject duplicate aliases case-insensitively. Checkout paths are
-        // filesystem paths, so aliases that differ only by case collide on
-        // Windows agents.
-        if !seen_aliases.insert(alias.to_ascii_lowercase()) {
-            anyhow::bail!(
-                "Duplicate repository alias '{}' in repos (aliases are compared \
-                case-insensitively). \
-                Use the `alias` field (or `alias=org/repo` shorthand) to disambiguate.",
-                alias
-            );
-        }
-
-        // Reject reserved names case-insensitively. In particular, no casing
-        // of `self` may collide with the compiler-owned `s/self` checkout.
-        if RESERVED_WORKSPACE_NAMES
-            .iter()
-            .any(|reserved| reserved.eq_ignore_ascii_case(&alias))
-        {
-            anyhow::bail!(
-                "Repository alias '{}' is reserved by the 'workspace:' resolver ({:?}). \
-                Reserved names are case-insensitive; rename the alias to avoid ambiguity.",
-                alias,
-                RESERVED_WORKSPACE_NAMES
-            );
-        }
+        validate_repo_alias(&alias, &mut seen_aliases)?;
 
         // Fetch tuning on a repo that is not checked out is a no-op — the
         // checkout step is never emitted, so the opts are never read. Warn so
@@ -1306,6 +1239,106 @@ pub fn lower_repos(items: &[ReposItem]) -> Result<LoweredRepos> {
     }
 
     Ok((repositories, checkout, fetch))
+}
+
+/// A [`ReposItem`] normalised to the fields `lower_repos` needs.
+struct ResolvedRepoItem {
+    name: String,
+    alias: String,
+    repo_type: String,
+    repo_ref: String,
+    endpoint: Option<String>,
+    organization: Option<crate::secure::AdoOrganization>,
+    do_checkout: bool,
+    fetch_opts: CheckoutFetchOpts,
+}
+
+/// Expand a shorthand or full `repos:` entry into a [`ResolvedRepoItem`],
+/// applying the default type/ref and deriving the alias when absent.
+fn resolve_repo_item(item: &ReposItem) -> Result<ResolvedRepoItem> {
+    Ok(match item {
+        ReposItem::Shorthand(s) => {
+            let (alias, name) = parse_shorthand(s)?;
+            ResolvedRepoItem {
+                name,
+                alias,
+                repo_type: "git".to_string(),
+                repo_ref: "refs/heads/main".to_string(),
+                endpoint: None,
+                organization: None,
+                do_checkout: true,
+                fetch_opts: CheckoutFetchOpts::default(),
+            }
+        }
+        ReposItem::Full(entry) => {
+            let alias = match &entry.alias {
+                Some(a) => a.clone(),
+                None => derive_alias(&entry.name)?,
+            };
+            ResolvedRepoItem {
+                name: entry.name.clone(),
+                alias,
+                repo_type: entry.repo_type.clone(),
+                repo_ref: entry.repo_ref.clone(),
+                endpoint: entry.endpoint.clone(),
+                organization: entry.organization.clone(),
+                do_checkout: entry.checkout,
+                fetch_opts: CheckoutFetchOpts {
+                    fetch_depth: entry.fetch_depth,
+                    fetch_tags: entry.fetch_tags,
+                },
+            }
+        }
+    })
+}
+
+/// Validate a repository alias (safe path segment, case-insensitively unique,
+/// not a reserved workspace name) and record it in `seen_aliases`.
+fn validate_repo_alias(alias: &str, seen_aliases: &mut HashSet<String>) -> Result<()> {
+    // Reject aliases that aren't safe as a single path segment. The alias
+    // is used unquoted as an ADO `checkout:` value / repository resource
+    // name AND (issue #1413) appended to `$(Build.SourcesDirectory)` inside
+    // a double-quoted bash argument in the prepare-pr-base step. An explicit
+    // `alias=org/repo` (or a repo name whose trailing segment carries odd
+    // characters) could otherwise embed `"`, `$`, `` ` ``, `\`, or a newline
+    // and break the generated shell. `is_safe_path_segment` is the same
+    // allowlist the runtime MCP server applies to a repository alias.
+    if !crate::validate::is_safe_path_segment(alias) {
+        anyhow::bail!(
+            "Repository alias '{}' contains characters that are not allowed. \
+            Aliases must be a single path segment matching [A-Za-z0-9._-] (no \
+            path separators, leading dot, or shell metacharacters). Set an \
+            explicit `alias:` (or `alias=org/repo` shorthand) with a safe name.",
+            alias
+        );
+    }
+
+    // Reject duplicate aliases case-insensitively. Checkout paths are
+    // filesystem paths, so aliases that differ only by case collide on
+    // Windows agents.
+    if !seen_aliases.insert(alias.to_ascii_lowercase()) {
+        anyhow::bail!(
+            "Duplicate repository alias '{}' in repos (aliases are compared \
+            case-insensitively). \
+            Use the `alias` field (or `alias=org/repo` shorthand) to disambiguate.",
+            alias
+        );
+    }
+
+    // Reject reserved names case-insensitively. In particular, no casing
+    // of `self` may collide with the compiler-owned `s/self` checkout.
+    if RESERVED_WORKSPACE_NAMES
+        .iter()
+        .any(|reserved| reserved.eq_ignore_ascii_case(alias))
+    {
+        anyhow::bail!(
+            "Repository alias '{}' is reserved by the 'workspace:' resolver ({:?}). \
+            Reserved names are case-insensitive; rename the alias to avoid ambiguity.",
+            alias,
+            RESERVED_WORKSPACE_NAMES
+        );
+    }
+    Ok(())
 }
 
 /// If `item` is a reserved `self` entry (its resolved *name* is exactly
@@ -2134,6 +2167,106 @@ if [ -z "$ADO_PROXY_ORGANIZATION" ]; then
   echo "##vso[task.complete result=Failed]cannot determine the Azure DevOps organization from System.CollectionUri"
   exit 1
 fi
+"###,
+    }
+}
+
+/// Shell text defining `download_release_asset URL DEST`, the one way
+/// generated pipeline shell fetches a public release asset (compiler and AWF
+/// binaries, checksum manifests, the ado-script bundle, the Copilot CLI
+/// tarball, installer scripts).
+///
+/// Splice it at a `# ado-aw:fragment` marker and name
+/// [`DOWNLOAD_RELEASE_ASSET`] in the consumer's `phases:` so the registry
+/// lint shellchecks the composed script.
+pub fn download_release_asset_bash() -> String {
+    ShellScript::new(&DOWNLOAD_RELEASE_ASSET).render()
+}
+
+shell_script! {
+    /// Define `download_release_asset URL DEST`: a retrying, diagnosable
+    /// download of one public, unauthenticated asset.
+    ///
+    /// `--retry` alone retries only timeouts and 408/429/500/502/503/504, so
+    /// a non-standard status — the `618` something on the 1ES pool network
+    /// path intermittently answers GitHub release downloads with — failed
+    /// the step on its first attempt. `--retry-all-errors` retries those too.
+    /// `-f` still fails the step on whatever the final attempt returns, and
+    /// every caller keeps its checksum verification.
+    ///
+    /// On final failure it prints the allow-listed response headers of every
+    /// attempt plus the first 500 bytes of one diagnostic re-request, so the
+    /// log identifies who answered. When a retry recovers from an HTTP error
+    /// it still logs those headers as a warning, since an intermittent
+    /// failure will now rarely be final. Callers must never pass a credential:
+    /// the helper sends none, and it echoes response data to the build log.
+    DOWNLOAD_RELEASE_ASSET {
+        interpreter: Bash,
+        bindings: [],
+        externals: [],
+        fragments: [],
+        body: r###"
+# download_release_asset URL DEST: fetch one public, unauthenticated release
+# asset. Never pass a credential to it; on failure it logs response headers.
+#
+# --retry-all-errors (curl >= 7.71; the Ubuntu 22.04 pools ship 7.81) also
+# retries HTTP errors plain --retry treats as final, such as the non-standard
+# 618 an intermediary intermittently answers release downloads with. -f still
+# fails on the last attempt's error, and callers verify checksums afterwards.
+# --no-progress-meter (not -s) keeps curl's "Will retry in" warnings visible.
+download_release_asset() {
+  local url="$1" dest="$2"
+  local headers body meta rc=0
+  headers=$(mktemp)
+  meta=$(curl -fL --no-progress-meter --retry 3 --retry-delay 5 --retry-all-errors \
+    -D "$headers" -o "$dest" -w '%{http_code} %{remote_ip}' "$url") || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    # A retry recovered: still log who answered the failed attempt(s).
+    if awk '/^HTTP\// && $2 >= 400 { found = 1 } END { exit !found }' "$headers"; then
+      {
+        echo "##[warning]Download recovered after retrying an HTTP error: ${url%%\?*}"
+        echo "Response headers from every attempt (allow-listed):"
+        download_release_asset_headers "$headers" || true
+      } >&2
+    fi
+    rm -f "$headers"
+    return 0
+  fi
+  rm -f "$dest"
+  body=$(mktemp)
+  {
+    echo "##[error]Download failed after retries (curl exit $rc; last HTTP status and remote IP: ${meta:-none}): ${url%%\?*}"
+    echo "Response headers from every attempt (allow-listed):"
+    download_release_asset_headers "$headers" || true
+    echo "Diagnostic re-request (single attempt, first 500 bytes; an intermittent failure may not reproduce):"
+    meta=$(curl -sSL --max-time 30 --range 0-499 \
+      -D "$headers" -o "$body" -w '%{http_code} %{remote_ip}' "$url") || true
+    echo "  HTTP status and remote IP: ${meta:-none}"
+    download_release_asset_headers "$headers" || true
+    echo "  Body:"
+    head -c 500 "$body" | tr -c '[:print:]\n\t' '?' | sed 's/##/# #/g' || true
+    echo
+  } >&2
+  rm -f "$headers" "$body"
+  return "$rc"
+}
+
+# Print identifying response headers only (status lines, server, proxy and
+# CDN markers, redirect target without its signed query string). Everything
+# else, including cookies and any auth challenge, is dropped. "##" is broken
+# up so a hostile response cannot inject an Azure DevOps logging command.
+download_release_asset_headers() {
+  awk '{
+    sub(/\r$/, "")
+    lower = tolower($0)
+    if (lower ~ /^location:/) {
+      sub(/\?.*/, "?<query redacted>")
+      print "  " $0
+    } else if ($0 ~ /^HTTP\// || lower ~ /^(server|via|date|age|content-type|content-length|x-cache[a-z-]*|x-served-by|x-timer|x-fastly-request-id|x-github-request-id|x-azure-ref[a-z-]*|x-msedge-ref|x-ms-request-id|x-squid-error|cf-ray|proxy-status|proxy-connection):/) {
+      print "  " $0
+    }
+  }' "$1" | sed 's/##/# #/g'
+}
 "###,
     }
 }
@@ -3802,49 +3935,9 @@ fn try_add_user_mcp(
     }
 
     if let Some(container) = &opts.container {
-        validate_stdio_mcp(name, container, opts)?;
-        let server = build_stdio_mcpg_server(name, container, opts, launch_env)
-            .with_context(|| format!("invalid runtime configuration for MCP `{name}`"))?;
-        for (destination, value) in &opts.env {
-            if let Some(source) = value.pipeline_variable() {
-                launch_env.bind_pipeline_variable(
-                    destination,
-                    source,
-                    format!("mcp-servers.{name}.env.{destination}"),
-                )?;
-            }
-        }
-        servers.insert(name.to_string(), server);
+        add_stdio_user_mcp(name, container, opts, servers, launch_env)
     } else if let Some(url) = &opts.url {
-        if opts.azure_auth.is_some() {
-            anyhow::bail!(
-                "mcp-servers.{name}.azure-auth is only supported for containerized stdio MCP servers"
-            );
-        }
-        // HTTP-based MCP (remote server)
-        for w in validate::validate_mcp_url(url, name) {
-            eprintln!("{}", w);
-        }
-        for w in validate::warn_potential_secrets(name, &HashMap::new(), &opts.headers) {
-            eprintln!("{}", w);
-        }
-        if !opts.env.is_empty() {
-            if opts
-                .env
-                .values()
-                .any(|value| value.pipeline_variable().is_some())
-            {
-                anyhow::bail!(
-                    "mcp-servers.{name}.env uses pipeline-variable, but HTTP MCP servers cannot receive process environment variables; use headers instead"
-                );
-            }
-            eprintln!(
-                "Warning: MCP '{}': env vars are not supported for HTTP MCPs — they will be ignored. \
-                Use headers for authentication instead.",
-                name
-            );
-        }
-        servers.insert(name.to_string(), build_http_mcpg_server(url, opts));
+        add_http_user_mcp(name, url, opts, servers)
     } else {
         if opts.azure_auth.is_some() {
             anyhow::bail!(
@@ -3852,42 +3945,74 @@ fn try_add_user_mcp(
             );
         }
         log::warn!("MCP '{}' has no container or url — skipping", name);
+        Ok(())
     }
-
-    Ok(())
 }
 
-/// Generate MCPG configuration from front matter.
-///
-/// Converts the front matter `mcp-servers` definitions into MCPG-compatible JSON.
-/// SafeOutputs is always included as a hardened stdio container. Other
-/// extension-contributed MCPG entries (e.g., azure-devops) are included via the
-/// `extensions` parameter.
-pub fn compile_mcpg(
-    front_matter: &FrontMatter,
-    extension_declarations: &[Declarations],
-    debug_pipeline: bool,
-) -> Result<super::mcpg::McpgCompilation> {
-    let mut mcp_servers = std::collections::BTreeMap::new();
-    let mut launch_env = super::mcpg::McpgLaunchEnvironment::default();
-
-    // Add extension-contributed MCPG server entries (safeoutputs, azure-devops, etc.)
-    for decl in extension_declarations {
-        for (name, config) in &decl.mcpg_servers {
-            mcp_servers.insert(name.clone(), config.clone());
-        }
-        for mapping in &decl.pipeline_env {
+/// Validate and register a containerized stdio user-defined MCP server.
+fn add_stdio_user_mcp(
+    name: &str,
+    container: &str,
+    opts: &crate::compile::types::McpOptions,
+    servers: &mut std::collections::BTreeMap<String, McpgServerConfig>,
+    launch_env: &mut super::mcpg::McpgLaunchEnvironment,
+) -> Result<()> {
+    validate_stdio_mcp(name, container, opts)?;
+    let server = build_stdio_mcpg_server(name, container, opts, launch_env)
+        .with_context(|| format!("invalid runtime configuration for MCP `{name}`"))?;
+    for (destination, value) in &opts.env {
+        if let Some(source) = value.pipeline_variable() {
             launch_env.bind_pipeline_variable(
-                mapping.container_var(),
-                mapping.pipeline_var(),
-                format!("extension pipeline_env.{}", mapping.container_var()),
+                destination,
+                source,
+                format!("mcp-servers.{name}.env.{destination}"),
             )?;
         }
     }
-    if debug_pipeline {
-        launch_env.bind_literal("DEBUG", "*", "debug-pipeline")?;
-    }
+    servers.insert(name.to_string(), server);
+    Ok(())
+}
 
+/// Validate and register an HTTP (remote) user-defined MCP server.
+fn add_http_user_mcp(
+    name: &str,
+    url: &str,
+    opts: &crate::compile::types::McpOptions,
+    servers: &mut std::collections::BTreeMap<String, McpgServerConfig>,
+) -> Result<()> {
+    if opts.azure_auth.is_some() {
+        anyhow::bail!(
+            "mcp-servers.{name}.azure-auth is only supported for containerized stdio MCP servers"
+        );
+    }
+    for w in validate::validate_mcp_url(url, name) {
+        eprintln!("{}", w);
+    }
+    for w in validate::warn_potential_secrets(name, &HashMap::new(), &opts.headers) {
+        eprintln!("{}", w);
+    }
+    if !opts.env.is_empty() {
+        if opts
+            .env
+            .values()
+            .any(|value| value.pipeline_variable().is_some())
+        {
+            anyhow::bail!(
+                "mcp-servers.{name}.env uses pipeline-variable, but HTTP MCP servers cannot receive process environment variables; use headers instead"
+            );
+        }
+        eprintln!(
+            "Warning: MCP '{}': env vars are not supported for HTTP MCPs — they will be ignored. \
+            Use headers for authentication instead.",
+            name
+        );
+    }
+    servers.insert(name.to_string(), build_http_mcpg_server(url, opts));
+    Ok(())
+}
+
+/// Build the hardened stdio container config for the always-on SafeOutputs MCP server.
+fn build_safeoutputs_mcpg_server(front_matter: &FrontMatter) -> Result<McpgServerConfig> {
     let effective_workspace = compute_effective_workspace(
         &front_matter.workspace,
         &front_matter.checkout,
@@ -3949,22 +4074,57 @@ pub fn compile_mcpg(
     }
     safeoutputs_runtime =
         safeoutputs_runtime.mount(Mount::read_write("/tmp/awf-tools/staging", "/safeoutputs")?);
+
+    Ok(McpgServerConfig {
+        server_type: "stdio".to_string(),
+        container: Some(safeoutputs_image),
+        entrypoint: Some("/usr/local/bin/ado-aw".to_string()),
+        entrypoint_args: Some(safeoutputs_entrypoint_args),
+        runtime: safeoutputs_runtime.build()?,
+        url: None,
+        headers: None,
+        env: Some(std::collections::BTreeMap::from([(
+            "HOME".to_string(),
+            "/tmp".to_string(),
+        )])),
+        tools: None,
+    })
+}
+
+/// Generate MCPG configuration from front matter.
+///
+/// Converts the front matter `mcp-servers` definitions into MCPG-compatible JSON.
+/// SafeOutputs is always included as a hardened stdio container. Other
+/// extension-contributed MCPG entries (e.g., azure-devops) are included via the
+/// `extensions` parameter.
+pub fn compile_mcpg(
+    front_matter: &FrontMatter,
+    extension_declarations: &[Declarations],
+    debug_pipeline: bool,
+) -> Result<super::mcpg::McpgCompilation> {
+    let mut mcp_servers = std::collections::BTreeMap::new();
+    let mut launch_env = super::mcpg::McpgLaunchEnvironment::default();
+
+    // Add extension-contributed MCPG server entries (safeoutputs, azure-devops, etc.)
+    for decl in extension_declarations {
+        for (name, config) in &decl.mcpg_servers {
+            mcp_servers.insert(name.clone(), config.clone());
+        }
+        for mapping in &decl.pipeline_env {
+            launch_env.bind_pipeline_variable(
+                mapping.container_var(),
+                mapping.pipeline_var(),
+                format!("extension pipeline_env.{}", mapping.container_var()),
+            )?;
+        }
+    }
+    if debug_pipeline {
+        launch_env.bind_literal("DEBUG", "*", "debug-pipeline")?;
+    }
+
     mcp_servers.insert(
         "safeoutputs".to_string(),
-        McpgServerConfig {
-            server_type: "stdio".to_string(),
-            container: Some(safeoutputs_image),
-            entrypoint: Some("/usr/local/bin/ado-aw".to_string()),
-            entrypoint_args: Some(safeoutputs_entrypoint_args),
-            runtime: safeoutputs_runtime.build()?,
-            url: None,
-            headers: None,
-            env: Some(std::collections::BTreeMap::from([(
-                "HOME".to_string(),
-                "/tmp".to_string(),
-            )])),
-            tools: None,
-        },
+        build_safeoutputs_mcpg_server(front_matter)?,
     );
 
     for (name, config) in &front_matter.mcp_servers {
@@ -7692,6 +7852,33 @@ safe-outputs:
                 .lines()
                 .any(|line| line.starts_with("ADO_PROXY_COLLECTION="))
         );
+    }
+
+    #[test]
+    fn smoke_orchestrator_download_script_mirrors_the_generated_helper() {
+        // The smoke orchestrator's inline steps are not compiler output, so
+        // they carry a copy of the helper. Keep the two from drifting.
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests")
+            .join("smoke")
+            .join("download-release-asset.sh");
+        let smoke = std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("read {}: {e}", path.display()))
+            .replace("\r\n", "\n");
+        let helper = download_release_asset_bash();
+        assert!(
+            smoke.contains(helper.trim()),
+            "{} must contain DOWNLOAD_RELEASE_ASSET verbatim",
+            path.display()
+        );
+        // These downloads are public; the failure path logs response data,
+        // so a credential must never be sent through the helper.
+        for credential in ["Authorization", "-H ", "--header", "-u ", "--user", "TOKEN"] {
+            assert!(
+                !helper.contains(credential),
+                "release download helper must not send credentials ({credential})"
+            );
+        }
     }
 
     #[test]
