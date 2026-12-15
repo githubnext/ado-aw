@@ -30,8 +30,8 @@ permissions:
     service-connection: ado-aw-ci-read
     feeds:
       - name: smoke
-        organization: outlookweb
-        project: Test
+        organization: "__SMOKE_ADO_ORG__"
+        project: "__SMOKE_ADO_PROJECT__"
         feed: ado-aw-ci-test-feed
         protocols: [npm, pypi, nuget]
         upstream: allow

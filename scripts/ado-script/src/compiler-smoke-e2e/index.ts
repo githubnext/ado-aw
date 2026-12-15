@@ -56,7 +56,7 @@ import {
   verifyRemoteRef,
   worktreeChangedFiles,
 } from "./git.js";
-import { prepareCaseSource } from "./source.js";
+import { bindSmokeTarget, prepareCaseSource } from "./source.js";
 import { renderResultsTable } from "./report.js";
 import { runFixtures, type FixtureBuildRequest, type FixtureBuildResult } from "./runner.js";
 import { verifyCandidateAudit, verifyCaseSignals } from "./signals.js";
@@ -133,7 +133,8 @@ async function stageCase(
           artifact: config.artifactName,
         }
       : undefined;
-  await writeFile(join(worktreeDir, relMd), prepareCaseSource(original, artifact), "utf8");
+  const source = bindSmokeTarget(original, config.orgUrl, config.project, process.env.SMOKE_OUT_OF_SCOPE_PROJECT);
+  await writeFile(join(worktreeDir, relMd), prepareCaseSource(source, artifact), "utf8");
 
   const result = await compileAndCheck({
     adoAwBin: config.adoAwBin,

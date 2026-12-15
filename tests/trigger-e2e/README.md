@@ -36,7 +36,7 @@ available.
 | File | Purpose |
 | --- | --- |
 | `victim-pipeline.yml` | Hand-authored, **parameterized** victim. Runs only `exec-context-pr-synth.js` then `gate.js` from a checkout build, emits observable build tags. Registered separately. |
-| `azure-pipelines.yml` | Hand-authored **orchestrator** (daily + manual). Builds the harness and runs it against the `outlookweb/Test` CI project. |
+| `azure-pipelines.yml` | Hand-authored **orchestrator** (daily + manual). Builds and runs the harness in the private CI project. |
 | `README.md` | This file. |
 
 The harness itself lives in
@@ -128,7 +128,7 @@ You need a write-capable ADO token (PAT) and a registered victim pipeline id:
 ```bash
 cd scripts/ado-script && npm ci && npm run build:trigger-e2e && cd ../..
 
-export SYSTEM_COLLECTIONURI="https://dev.azure.com/outlookweb/"
+export SYSTEM_COLLECTIONURI="https://dev.azure.com/YOUR_ORG/"
 export SYSTEM_TEAMPROJECT="Test"
 export SYSTEM_ACCESSTOKEN="<write-capable-PAT>"
 export TRIGGER_E2E_VICTIM_DEFINITION_ID="<registered victim pipeline id>"
@@ -150,7 +150,7 @@ fails.
 
 ## Manual-handoff checklist (one-time ADO setup)
 
-In `https://dev.azure.com/outlookweb/Test`:
+In the private ADO CI project:
 
 > Current registration: victim definition `2876` and Azure Repo
 > `ado-aw-mirror`; the orchestrator ID is in
@@ -193,7 +193,7 @@ In `https://dev.azure.com/outlookweb/Test`:
 7. **Set the GitHub PAT secret** on the orchestrator only:
    ```powershell
    ado-aw secrets set TRIGGER_E2E_GITHUB_TOKEN `
-     --org outlookweb --project Test `
+     --org $Organization --project $Project `
      --definition-ids <orchestrator-pipeline-id> `
      --value <fine-grained-pat-Issues-rw-on-jamesadevine/ado-aw-issues>
    ```

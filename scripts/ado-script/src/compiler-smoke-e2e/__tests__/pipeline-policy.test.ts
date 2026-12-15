@@ -128,7 +128,7 @@ describe("candidate orchestrator trigger policy", () => {
     }
   });
 
-  it("preserves bounded ADO response diagnostics when the policy audit fails", () => {
+  it("keeps status diagnostics without publishing raw ADO response data", () => {
     const initialize = steps.find(
       (step) =>
         step.displayName === "Initialize smoke diagnostics",
@@ -162,9 +162,10 @@ describe("candidate orchestrator trigger policy", () => {
     expect(audit?.script).not.toContain("Authorization: ******");
     expect(audit?.script).not.toContain('SELF_JSON="$(curl');
     expect(audit?.script).toContain("http_code=%{http_code}");
-    expect(audit?.script).toContain("jq_error_begin");
-    expect(audit?.script).toContain('head -c 16384 "$body"');
-    expect(audit?.script).toContain("response_sample_begin");
+    expect(audit?.script).not.toContain("url_effective");
+    expect(audit?.script).not.toContain("body-sample");
+    expect(audit?.script).not.toContain("snapshot.json");
+    expect(audit?.script).not.toContain('cat "$jq_error"');
     const publish = steps.find(
       (step) => step.displayName === "Publish smoke diagnostics",
     );
@@ -191,7 +192,10 @@ describe("candidate orchestrator trigger policy", () => {
       "SELF_IS_PR_DEFINITION=${{ eq(parameters.compilerSource, 'candidate') }}",
     );
     // SELF must land in exactly one list, never unconditionally in PR_IDS.
-    expect(audit?.script).not.toMatch(/\.pr_definition_ids\[\]\s*'\s*"\$POLICY"\s*\)\s*\$SELF_ID"/);
+    expect(audit?.env).toMatchObject({
+      PR_IDS: "$(SMOKE_PR_DEFINITION_IDS)",
+      SCHEDULED_ONLY_IDS: "$(SMOKE_NON_PR_DEFINITION_IDS)",
+    });
     expect(audit?.script).toContain('PR_IDS="$PR_IDS $SELF_ID"');
     expect(audit?.script).toContain(
       'SCHEDULED_ONLY_IDS="$SCHEDULED_ONLY_IDS $SELF_ID"',

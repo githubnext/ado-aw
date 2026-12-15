@@ -1,22 +1,33 @@
 [CmdletBinding()]
 param(
-    [string] $Organization = "outlookweb",
-    [string] $Project = "Test"
+    [Parameter(Mandatory)]
+    [string] $Organization,
+    [Parameter(Mandatory)]
+    [string] $Project,
+    [Parameter(Mandatory)]
+    [ValidateRange(1, 2147483647)]
+    [int] $LaneDefinitionId,
+    [ValidateRange(1, 2147483647)]
+    [int] $ExecutorDefinitionId,
+    [ValidateRange(1, 2147483647)]
+    [int] $TriggerDefinitionId
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# Definition ids in outlookweb/Test. Keep in sync with tests/smoke/REGISTERED.md.
-# An empty list is skipped with a warning; fill it in when the definition is
-# registered.
-#
 # GITHUB_TOKEN (Copilot CLI auth) lives on the smoke lane only. No smoke case
 # files GitHub issues, so ADO_AW_GITHUB_TOKEN is not provisioned anywhere; add
 # the lane id to a new list here if a case ever adopts `create-github-issue`.
-$laneDefinitionIds = @(2875)
-$executorDefinitionIds = @(2884)
-$triggerDefinitionIds = @(2885)
+$laneDefinitionIds = @($LaneDefinitionId)
+$executorDefinitionIds = @()
+$triggerDefinitionIds = @()
+if ($PSBoundParameters.ContainsKey("ExecutorDefinitionId")) {
+    $executorDefinitionIds = @($ExecutorDefinitionId)
+}
+if ($PSBoundParameters.ContainsKey("TriggerDefinitionId")) {
+    $triggerDefinitionIds = @($TriggerDefinitionId)
+}
 $allDefinitionIds = @(
     $laneDefinitionIds
     $executorDefinitionIds

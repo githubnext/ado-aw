@@ -161,7 +161,7 @@ async fn enable_dry_run_against_subdirectory_uses_repo_root_relative_yaml_path()
             "--project",
             "Test",
             "--org",
-            "outlookweb",
+            "ci-org",
             "--pat",
             "dummy-pat-for-dry-run",
             "--dry-run",

@@ -1,8 +1,6 @@
 # ado-aw smoke suite
 
-Agentic end-to-end coverage for `ado-aw`, run against the
-[`outlookweb/Test`](https://dev.azure.com/outlookweb/Test) ADO
-sandbox.
+Agentic end-to-end coverage for `ado-aw`, run in the private ADO CI project.
 
 **Adding a smoke is two files: a markdown source and one entry in
 [`cases.json`](cases.json).** No ADO definition to register, no secret to
@@ -211,7 +209,7 @@ $body = @{
 } | ConvertTo-Json
 Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body `
   -Headers @{ Authorization = "Bearer $token" } `
-  'https://dev.azure.com/outlookweb/Test/_apis/build/builds?api-version=7.1'
+  "${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}/_apis/build/builds?api-version=7.1"
 ```
 
 Run the full suite once before merging; a filtered run proves only the cases
@@ -292,7 +290,7 @@ commentOptionInternalRepos = all
 
 The YAML also rejects `System.PullRequest.IsFork` as defence in depth, but that
 is not the boundary — a PR can modify its own YAML. Live definition settings are
-audited from [`trigger-policy.json`](trigger-policy.json) on every run.
+audited using the definition variables in [REGISTERED.md](REGISTERED.md) on every run.
 
 See [`REGISTERED.md`](REGISTERED.md) for definition IDs, variables and the
 one-time setup runbook.

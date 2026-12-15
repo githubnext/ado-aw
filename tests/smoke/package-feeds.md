@@ -27,12 +27,11 @@ runtimes:
     public-registry: block
 permissions:
   packages:
-    # No service connection: the job's build identity
-    # (Test Build Service) is the feed credential.
+    # No service connection: the job's build identity is the feed credential.
     feeds:
       - name: smoke
-        organization: outlookweb
-        project: Test
+        organization: "__SMOKE_ADO_ORG__"
+        project: "__SMOKE_ADO_PROJECT__"
         feed: ado-aw-ci-test-feed
         protocols: [npm, pypi, nuget]
         # The feed is empty and relies on its upstreams, so reads must be
@@ -104,7 +103,7 @@ fails because the proof tag is absent.
    and its output must contain `403`:
 
    ```bash
-   npm view is-number version --registry https://pkgs.dev.azure.com/outlookweb/Test/_packaging/ado-aw-ci-test-feed-not-granted/npm/registry/
+   npm view is-number version --registry https://pkgs.dev.azure.com/__SMOKE_ADO_ORG__/__SMOKE_ADO_PROJECT_PATH__/_packaging/ado-aw-ci-test-feed-not-granted/npm/registry/
    ```
 
 6. Prove the public npm registry is blocked. This command must fail without

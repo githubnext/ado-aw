@@ -16,7 +16,7 @@ function baseEnv(): NodeJS.ProcessEnv {
   return {
     TRIGGER_E2E_SYNC_MIRROR: "true",
     TRIGGER_E2E_VICTIM_REPO: "ado-aw-mirror",
-    SYSTEM_COLLECTIONURI: "https://dev.azure.com/outlookweb/",
+    SYSTEM_COLLECTIONURI: "https://dev.azure.com/ci-org/",
     SYSTEM_TEAMPROJECT: "Test Project",
     SYSTEM_ACCESSTOKEN: "secret-token",
     BUILD_SOURCESDIRECTORY: "/src",
@@ -71,12 +71,12 @@ describe("trigger mirror sync", () => {
   it("builds an encoded ADO Git URL", () => {
     expect(
       mirrorRepoUrl(
-        "https://dev.azure.com/outlookweb/",
+        "https://dev.azure.com/ci-org/",
         "Test Project",
         "ado aw/mirror",
       ),
     ).toBe(
-      "https://dev.azure.com/outlookweb/Test%20Project/_git/ado%20aw%2Fmirror",
+      "https://dev.azure.com/ci-org/Test%20Project/_git/ado%20aw%2Fmirror",
     );
   });
 

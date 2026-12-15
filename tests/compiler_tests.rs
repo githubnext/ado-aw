@@ -8805,7 +8805,7 @@ fn test_package_feeds_smoke_sources_compile() {
     )
     .expect("parse smoke manifest");
     let feed_url =
-        "https://pkgs.dev.azure.com/outlookweb/Test/_packaging/ado-aw-ci-test-feed/npm/registry/";
+        "https://pkgs.dev.azure.com/ci-org/CI/_packaging/ado-aw-ci-test-feed/npm/registry/";
 
     for (case_id, uses_wif) in [("package-feeds", false), ("package-feeds-wif", true)] {
         let case = manifest["cases"]
@@ -8815,7 +8815,11 @@ fn test_package_feeds_smoke_sources_compile() {
             .find(|entry| entry["id"] == case_id)
             .unwrap_or_else(|| panic!("{case_id} is not registered in cases.json"));
         let source = case["source"].as_str().unwrap();
-        let smoke = fs::read_to_string(root.join(source)).expect("read smoke source");
+        let smoke = fs::read_to_string(root.join(source))
+            .expect("read smoke source")
+            .replace("__SMOKE_ADO_ORG__", "ci-org")
+            .replace("__SMOKE_ADO_PROJECT__", "CI")
+            .replace("__SMOKE_ADO_PROJECT_PATH__", "CI");
         let compiled =
             compile_fixture_tree_with_flags("minimal-agent.md", &[], &[], |_| smoke.clone());
 
@@ -10989,7 +10993,7 @@ fn test_issue_1731_self_repository_name_is_resolved_at_compile_time() {
         "---\nname: \"Multi-repo PR\"\ndescription: \"Opens a PR in an additional repo\"\nworkspace: root\nrepos:\n  - my-org/tools\nsafe-outputs:\n  create-pull-request:\n    target-branch: main\n---\n\n## Agent\n\nDo work.\n",
         &[(
             "ADO_AW_COMPILE_REMOTE_URL",
-            "https://dev.azure.com/outlookweb/Test/_git/ado-aw-mirror",
+            "https://dev.azure.com/ci-org/CI/_git/ado-aw-mirror",
         )],
     );
     let safeoutputs = job_block(&compiled, "SafeOutputs");

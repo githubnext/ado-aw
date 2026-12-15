@@ -27,7 +27,7 @@ import type { AdoRest } from "../executor-e2e/ado-rest.js";
 
 /** Shared, read-only context handed to every scenario phase. */
 export interface TriggerContext {
-  /** ADO collection URI, e.g. https://dev.azure.com/outlookweb/ */
+  /** ADO collection URI, e.g. https://dev.azure.com/ci-org/ */
   readonly orgUrl: string;
   /** ADO project name, e.g. Test. */
   readonly project: string;

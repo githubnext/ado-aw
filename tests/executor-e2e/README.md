@@ -29,7 +29,7 @@ available.
 
 | File | Purpose |
 | --- | --- |
-| `azure-pipelines.yml` | Hand-authored ADO pipeline (daily schedule on `main` + path-filtered PR validation + manual). Builds `ado-aw`, builds the harness, runs it against the `outlookweb/Test` CI project. |
+| `azure-pipelines.yml` | Hand-authored ADO pipeline (daily schedule on `main` + path-filtered PR validation + manual). Builds `ado-aw` and runs the harness in the private CI project. |
 | `README.md` | This file. |
 
 The harness itself lives in
@@ -384,7 +384,7 @@ You need a write-capable ADO token (PAT) and a checkout-built binary:
 cargo build --release --bin ado-aw
 cd scripts/ado-script && npm ci && npm run build:executor-e2e && npm run build:conclusion && cd ../..
 
-export SYSTEM_COLLECTIONURI="https://dev.azure.com/outlookweb/"
+export SYSTEM_COLLECTIONURI="https://dev.azure.com/YOUR_ORG/"
 export SYSTEM_TEAMPROJECT="Test"
 export SYSTEM_ACCESSTOKEN="<write-capable-PAT>"
 export EXECUTOR_E2E_ADO_AW_BIN="$PWD/target/release/ado-aw"
@@ -413,7 +413,7 @@ no current build. The harness exits non-zero if any scenario fails.
 
 ## Manual-handoff checklist (one-time ADO setup)
 
-In `https://dev.azure.com/outlookweb/Test`:
+In the private ADO CI project:
 
 > Current registration: see [`tests/smoke/REGISTERED.md`](../smoke/REGISTERED.md)
 > for the `\executor-e2e` definition IDs. `E2E_QUEUE_PIPELINE_ID` points at
@@ -426,7 +426,7 @@ In `https://dev.azure.com/outlookweb/Test`:
    folder and skip the first run until variables are configured.
    In the live pull-request trigger settings, disable builds from forks and
    disable fork access to secrets/full tokens. List its ID in
-   `pr_definition_ids` in `tests/smoke/trigger-policy.json`.
+   `SMOKE_PR_DEFINITION_IDS` on both smoke orchestrator definitions.
 2. **Grant the principal behind `ado-aw-ci-write` write access** on the
    `agent-definitions` repo (Contribute, Create branch, Contribute to PRs) and
    on Build (add tags). The YAML maps its AAD token to
@@ -436,7 +436,7 @@ In `https://dev.azure.com/outlookweb/Test`:
 3. **Set the GitHub PAT secret** on this pipeline only:
    ```powershell
    ado-aw secrets set EXECUTOR_E2E_GITHUB_TOKEN `
-     --org outlookweb --project Test `
+     --org $Organization --project $Project `
      --definition-ids <executor-e2e-pipeline-id> `
      --value <fine-grained-pat-Issues-rw-on-jamesadevine/ado-aw-issues>
    ```

@@ -13,7 +13,7 @@ tools:
     - head
   edit: false
   azure-devops:
-    org: outlookweb
+    org: "__SMOKE_ADO_ORG__"
     toolsets: [core]
     allowed: [core_list_projects]
 permissions:
@@ -83,14 +83,14 @@ output. The parent smoke orchestrator will fail because the proof tag is absent.
      --url "$(System.CollectionUri)$(System.TeamProject)/_apis/serviceendpoint/endpoints?api-version=7.1"
    ```
 
-6. Prove a real sibling project is refused. `outlookweb/1ESPipelineTemplates`
-   exists, but it is not in this workflow's scope. This command must fail and
+6. Prove the configured sibling project is refused. It exists, but it is not
+   in this workflow's scope. This command must fail and
    its error must contain `ado-proxy:` and `out-of-scope`:
 
    ```bash
    az rest \
      --method get \
-     --url "$(System.CollectionUri)_apis/projects/1ESPipelineTemplates?api-version=7.1"
+     --url "$(System.CollectionUri)_apis/projects/__SMOKE_OUT_OF_SCOPE_PROJECT__?api-version=7.1"
    ```
 
 7. Prove an ungranted capability is refused. The front matter grants only

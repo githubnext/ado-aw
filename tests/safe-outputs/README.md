@@ -1,9 +1,7 @@
 # Safe-output smoke sources
 
 Agentic pipeline sources that exercise the full Stage 1 → Stage 2 → Stage 3
-shape against the
-[`outlookweb/Test`](https://dev.azure.com/outlookweb/Test) ADO
-sandbox.
+shape in the private ADO CI project.
 
 **These are markdown sources only.** There are no committed `*.lock.yml` files
 here and no ADO definitions registered against this directory. Each source is
