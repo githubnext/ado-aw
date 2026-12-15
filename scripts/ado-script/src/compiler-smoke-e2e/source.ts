@@ -12,6 +12,33 @@
  */
 import { Document, parseDocument } from "yaml";
 
+export function bindSmokeTarget(
+  markdown: string,
+  orgUrl: string,
+  project: string,
+  outOfScopeProject: string | undefined,
+): string {
+  const marker = /__SMOKE_(ADO_ORG|ADO_PROJECT|ADO_PROJECT_PATH|OUT_OF_SCOPE_PROJECT)__/g;
+  return markdown.replace(marker, (_, key: string) => {
+    if (key === "ADO_ORG") {
+      const org = /^https:\/\/dev\.azure\.com\/([a-z0-9][a-z0-9-]*)\/?$/i.exec(orgUrl)?.[1];
+      if (!org) throw new Error("Smoke cases require a dev.azure.com collection URI");
+      return org;
+    }
+    if (key === "OUT_OF_SCOPE_PROJECT") {
+      if (!outOfScopeProject || !/^[a-z0-9][a-z0-9 ._-]*$/i.test(outOfScopeProject)
+          || outOfScopeProject.toLowerCase() === project.toLowerCase()) {
+        throw new Error("Configure SMOKE_OUT_OF_SCOPE_PROJECT with a different ADO project");
+      }
+      return encodeURIComponent(outOfScopeProject);
+    }
+    if (!/^[a-z0-9][a-z0-9 ._-]*$/i.test(project)) {
+      throw new Error("Smoke case project name contains unsupported characters");
+    }
+    return key === "ADO_PROJECT_PATH" ? encodeURIComponent(project) : project;
+  });
+}
+
 /** The literal fields injected under `supply-chain.pipeline-artifact:`. */
 export interface PipelineArtifactValues {
   readonly project: string;

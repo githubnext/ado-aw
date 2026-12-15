@@ -1,331 +1,81 @@
-# Registered smoke pipelines
+# Registering the ADO CI pipelines
 
-Definitions live in
-[AgentPlayground](https://dev.azure.com/msazuresphere/AgentPlayground) under
-`\smoke`.
+Keep the project private. Store the live definition IDs, internal URLs, identities,
+and authorization records in the CI project's private runbook, not in this repo.
+ADO runs these pipelines directly. No ADO token or project settings are needed in
+GitHub Actions.
 
-## Lane definitions
-
-These are **credential boundaries, not test cases**. Adding a smoke case does
-not add a definition here; only a genuinely new credential class does.
-
-| Definition | Repository | YAML path | Default branch | Definition ID |
-| --- | --- | --- | --- | ---: |
-| `ado-aw smoke lane - agentic` | `ado-aw-mirror` | `/.smoke/pipeline.yml` | `refs/heads/ado-aw-smoke-candidate-base` | `2567` |
-| `ado-aw smoke lane - infra` | `ado-aw-mirror` | `/.smoke/pipeline.yml` | `refs/heads/ado-aw-smoke-candidate-base` | _not yet registered_ |
-
-All are **API-queued only**: no CI trigger, no PR trigger, no schedule.
-Their default branch is the permanent inert ref, so a lane cannot run without
-an explicitly supplied case ref.
-
-`infra` carries no cases yet, and a lane with no case in the running mode is
-never resolved, so it needs no definition until the first `infra` case lands.
-
-**Only `agentic` needs registering at cutover** — one definition for the whole
-suite.
-
-## Orchestrators
-
-The orchestrators are **not** replaced by the lane model, and are not
-themselves smoke cases. A lane runs a staged `.smoke/pipeline.yml` from
-`ado-aw-mirror`; an orchestrator runs from `githubnext/ado-aw`, builds or
-downloads the compiler, publishes the candidate artifact, stages each case to
-its own ref, and queues the lane. That work cannot live in a lane — it is what
-*drives* the lanes.
-
-What the lane model replaced is the **per-case child definitions**
-(`2554`–`2565`), one per test case. Those are in the retirement table below.
-
-| Definition | Repository | YAML path | Triggers | Definition ID |
-| --- | --- | --- | --- | ---: |
-| `ado-aw candidate compiler smoke` | `githubnext/ado-aw` | `tests/smoke/azure-pipelines-candidate.yml` | PR (comment-gated) + nightly 01:00 UTC | `2559` |
-| `ado-aw released smoke` | `githubnext/ado-aw` | `tests/smoke/azure-pipelines-release.yml` | scheduled daily 03:00 UTC | `2568` |
-
-Both use the `github.com_githubnext` service connection.
-
-## Supporting definitions
-
-| Definition | Repository | YAML path | Purpose | Definition ID |
-| --- | --- | --- | --- | ---: |
-| `executor-e2e queue target` | `githubnext/ado-aw` | `tests/executor-e2e/queue-target.yml` | Queue target for the executor-e2e `queue-build` scenario (`E2E_QUEUE_PIPELINE_ID`) | `2569` |
-
-## Orchestrator variables
-
-Set on **both** orchestrator definitions — one per lane, never per case:
-
-```text
-SMOKE_LANE_AGENTIC_DEFINITION_ID
-SMOKE_LANE_INFRA_DEFINITION_ID
-```
-
-Optional overrides:
-
-```text
-SMOKE_ARTIFACT_NAME=ado-aw-candidate
-SMOKE_MIRROR_REPO=ado-aw-mirror
-SMOKE_CONCURRENCY=5
-SMOKE_CHILD_TIMEOUT_MS=7200000
-SMOKE_POLL_MS=10000
-SMOKE_STALE_REF_HOURS=24
-```
-
-## Secrets
-
-ADO's server-side definition clone does **not** copy secret values; provision
-them explicitly on each definition.
-
-| Secret | On | Scope |
+| Definition | Source | Trigger |
 | --- | --- | --- |
-| `GITHUB_TOKEN` | `agentic` lane | Copilot CLI authentication |
-| `ADO_AW_GITHUB_TOKEN` | *(none currently)* | GitHub fine-grained PAT for `create-github-issue`. No case files GitHub issues today; provision it on the `agentic` lane if one adopts that safe output. |
+| Agentic smoke lane | `ado-aw-mirror:/.smoke/pipeline.yml` | API only |
+| Candidate compiler smoke | `tests/smoke/azure-pipelines-candidate.yml` | Nightly and comment-gated PR |
+| Released smoke | `tests/smoke/azure-pipelines-release.yml` | Daily |
+| ADO-script E2E | `tests/ado-script-e2e/azure-pipelines.yml` | PR and scheduled |
+| Executor E2E | `tests/executor-e2e/azure-pipelines.yml` | PR and scheduled |
+| Executor E2E queue target | `tests/executor-e2e/queue-target.yml` | API only |
+| Trigger E2E | `tests/trigger-e2e/azure-pipelines.yml` | Daily |
+| Trigger E2E victim | `ado-aw-mirror:/tests/trigger-e2e/victim-pipeline.yml` | API only |
 
-The `infra` lane holds no secrets, and nothing should ever be provisioned onto
-it. Do not put either token in a variable group or on an orchestrator.
+Register the GitHub-backed definitions with the Azure Pipelines GitHub App
+connection for `githubnext/ado-aw`. Use the Microsoft-hosted `ubuntu-22.04`
+image and authorize the hosted pool per definition. Seed `ado-aw-mirror`
+with `main` and the permanent `ado-aw-smoke-candidate-base` ref. Make the
+latter the lane's default branch, with [inert-child.yml](inert-child.yml)
+at `/.smoke/pipeline.yml`. A manual run on the default ref must fail at
+**Reject inert candidate-smoke base**. Seed `ado-aw-e2e-fixture` with the
+fixture refs and authorize it on the lane and ADO-script E2E. Create
+`agent-definitions` as the executor scratch repo and a project wiki for the
+wiki scenarios.
 
-## Required permissions
+## Definition variables
 
-The principal behind `agent-playground-write`, used only after artifact
-publication, needs:
+Set these on the relevant ADO pipeline definitions, not at queue time.
+Use masked variables for the feed URLs, trigger ID lists, and sibling project.
+The smoke harness uses the collection URI and project supplied by ADO and
+fills those into its fixtures only when staging them to the private mirror.
 
-- Contribute / Create branch / Delete refs on `ado-aw-mirror`;
-- Queue builds and Stop builds on the registered lane definitions;
-- Read builds and artifacts in AgentPlayground.
-
-Lane build identities need Code Read on `ado-aw-mirror` and, for candidate
-mode, Build Read on the candidate orchestrator definition.
-
-A new lane definition also needs the **agent pool** explicitly authorized for
-it (step 5b), and a **repository resource** authorized for every extra repo any
-of its cases checks out (step 5d). Both are distinct grants from the service
-connections, and both stall builds silently rather than failing them.
-
-## One-time setup runbook
-
-Steps 1–9 are **done** (✅). What remains is a live green run of both
-orchestrators, then deleting the retired definitions.
-
-1. ✅ **Base ref created.** `refs/heads/ado-aw-smoke-candidate-base` on
-   `ado-aw-mirror` now carries `.smoke/pipeline.yml` with the contents of
-   [`inert-child.yml`](inert-child.yml) (commit `1d173bc`). The ref is
-   permanent — the harness never deletes it.
-
-   The legacy `tests/**/*.lock.yml` paths on that ref were **deliberately left
-   in place**: the ten retired definitions still point at them, so deleting
-   them before cutover would break the currently-running smokes. They go with
-   the definitions in step 11.
-
-2. ✅ **`agentic` lane registered as `2567`** against `ado-aw-mirror`, YAML
-   path `/.smoke/pipeline.yml`, default branch as above.
-
-   Only `agentic` is needed. `loadCases` resolves a definition id per lane *in
-   play for the mode being run*, and every current case is `agentic`, so
-   `infra` needs no definition and no variable until its first case lands. An
-   unregistered lane cannot be queued by accident.
-
-3. ✅ **No triggers on `2567`** — verified `triggers: null`, so it is
-   API-queued only.
-
-4. ✅ **`GITHUB_TOKEN` provisioned on `2567`.**
-   `scripts/rotate-agentplayground-secrets.ps1` covers `2567`.
-
-   `ADO_AW_GITHUB_TOKEN` is also present but currently **unused** — no case
-   files GitHub issues since `smoke-failure-reporter` was removed. Harmless
-   (nothing reads it), and it can be deleted until [#1796](https://github.com/githubnext/ado-aw/issues/1796)
-   lands, which puts it on the *orchestrator* rather than the lane.
-
-5. ✅ **Service connections authorized** on `2567`:
-   `agent-playground-read` and `agent-playground-write`.
-
-5b. ✅ **Agent pool authorized** on `2567` (queue `1453`,
-   `AZS-1ES-L-Playground-ubuntu-22.04`).
-
-   Easy to miss, and it does **not** surface as an error: the build queues,
-   sits at `status: notStarted` indefinitely, and its timeline shows
-   `Checkpoint.Authorization: inProgress`. There is no failure and no
-   timeout — it simply never starts. Pool authorization is separate from
-   service-connection authorization:
-
-   ```
-   PATCH _apis/pipelines/pipelinePermissions/queue/1453?api-version=7.1-preview.1
-   { "pipelines": [ { "id": <definitionId>, "authorized": true } ] }
-   ```
-
-5d. ✅ **Repository resources authorized** on `2567` — `ado-aw-e2e-fixture`,
-   checked out by the `multi-repo` case via its `repos:` block.
-
-   Same silent stall as the pool, and the same shape of grant, but a
-   **different resource type** and therefore a separate call. It bites only
-   the cases that check out an extra repo, so four of five cases in the first
-   live run went green while `multi-repo` sat at `notStarted`. The old
-   per-case definitions had this grant (`2544`, `2564`, `2565`); the lane
-   inherited nothing.
-
-   ```
-   PATCH _apis/pipelines/pipelinePermissions/repository/<projectId>.<repoId>?api-version=7.1-preview.1
-   { "pipelines": [ { "id": <definitionId>, "authorized": true } ] }
-   ```
-
-   **Any case adding a new `repos:` entry needs this for the lane**, once,
-   before that case can run. It is the one piece of per-case ADO setup the
-   lane model does not remove — worth checking first whenever a case hangs
-   with no logs.
-
-5c. ✅ **Lane wiring verified live.** Queued `2567` on the base ref
-   (build `629504`); it failed at `Reject inert candidate-smoke base` with
-   *"Candidate compiler smoke must be queued with an explicit generated ref."*
-
-   That failure is the **pass condition** — it proves checkout, pool, YAML
-   path and the inert guard all work, and that a lane cannot run without an
-   explicitly supplied case ref. Re-run this after any lane change.
-
-6. ✅ **Released orchestrator registered as `2568`** from
-   `tests/smoke/azure-pipelines-release.yml` via the `github.com_githubnext`
-   connection. Pool `1453` and all three service connections authorized.
-   Fork hardening still to apply (below) before it is PR-eligible — it is
-   scheduled-only, so this is defence in depth rather than a gate.
-
-7. ✅ **Queue target registered as `2569`** from
-   `tests/executor-e2e/queue-target.yml`; `E2E_QUEUE_PIPELINE_ID` on
-   executor-e2e definition `2550` repointed `2547` → `2569`. Verified green
-   (build `629513`).
-
-8. ✅ **`SMOKE_LANE_AGENTIC_DEFINITION_ID=2567`** set on both orchestrators
-   (`2559` and `2568`).
-
-9. ✅ **`2559` repointed** at `/tests/smoke/azure-pipelines-candidate.yml`,
-   and its six dead `COMPILER_SMOKE_*_DEFINITION_ID` variables deleted in the
-   same edit (rev 11). They had to go together: the old orchestrator YAML read
-   those variables and the new one never does, so removing them earlier would
-   have broken the running smoke, and leaving them would have preserved
-   pointers to deleted definitions.
-
-10. ✅ **Candidate orchestrator verified green.** Build `629522` ran all five
-    candidate cases on lane `2567`, each on its own per-case ref, and reported
-    `Overall: PASSED`:
-
-    | case | build | result |
-    | --- | ---: | --- |
-    | canary | `629523` | succeeded |
-    | noop-target | `629524` | succeeded |
-    | custom-safe-output | `629527` | succeeded |
-    | multi-repo | `629526` | succeeded |
-
-    All five refs were deleted afterwards — the mirror holds only
-    `ado-aw-smoke-candidate-base` and `main`, confirming per-case cleanup.
-
-    ⏳ **Released mode is still blocked**, and not by configuration. Build
-    `629516` failed with `canary: staged pipeline must declare 'trigger: none',
-    got null`. Released mode compiles with the **last released** binary, and
-    v0.48.0 predates the change that made an absent `on:` emit explicit
-    `trigger: none` / `pr: none` — so `assertNoTriggers` correctly rejects its
-    output. Reproduced locally against the real v0.48.0 asset. **The next
-    release clears it**; no action needed beyond cutting one. See *Version
-    skew* in [`README.md`](README.md).
-
-11. ⏳ **Only once both runs are green**, delete the retired definitions, drop
-    the legacy lock paths from the base ref, and remove `2545`–`2549` from
-    [`trigger-policy.json`](trigger-policy.json) in the same commit. Deletion
-    is not reversible, so this step is deliberately last.
-
-12. ⏳ **Repoint `scripts/rotate-agentplayground-secrets.ps1`** at the lane:
-    `$copilotDefinitionIds` becomes `2567` and `$legacyReporterDefinitionIds`
-    is dropped entirely. Leaving the retired per-case ids there would rotate
-    secrets onto definitions that no longer exist and silently skip the lane
-    that runs.
-
-## Package-feed cases
-
-`package-feeds` ([`package-feeds.md`](package-feeds.md)) and
-`package-feeds-wif` ([`package-feeds-wif.md`](package-feeds-wif.md)) prove
-`permissions.packages` end to end. npm, pip, and dotnet restore from an Azure
-Artifacts feed through `ado-proxy` with no feed credential in the sandbox.
-The first case uses the build identity, the second a workload-identity token.
-The build-identity case also proves that ungranted feeds are refused and that
-`public-registry: block` removes the public registry.
-
-Both run on the existing `agentic` lane (`2567`); no new definition or
-service-connection authorization is needed. They depend on the resources
-below. **Removing the feed, or any of these grants, turns both cases red.**
-
-| Resource | State |
-| --- | --- |
-| Feed | `AgentPlaygroundTestFeed`, project-scoped in AgentPlayground (id `97b16576-7c8c-4317-a56d-ec4d1e10bffb`) |
-| Upstream sources | npmjs, NuGet Gallery, PyPI (plus others, unused) |
-| `AgentPlayground Build Service (msazuresphere)` | Feed and Upstream Reader (Collaborator). The lane runs as this identity because the project enforces job authorization scope. |
-| `agent-playground-read` service principal (app `885df4ff-04c2-4f29-ac3f-5d927203763d`) | Feed and Upstream Reader (Collaborator) |
-| `AgentPlaygroundTestFeed-not-granted` | Must **not** exist. The ungranted-feed check must be refused by policy, never by a real feed. |
-
-Collaborator, not Reader: the feed is empty and relies on its upstreams, and
-only Collaborator can save an upstream package on first read.
-
-If a preflight fails, the `Start ado-proxy policy engine` step names the
-feed, the identity, and the role to grant.
-## Security record
-
-Every credentialed GitHub-backed definition that validates PRs must persist:
-
-```text
-forks.enabled=false
-forks.allowSecrets=false
-forks.allowFullAccessToken=false
-pipelineTriggerSettings.buildsEnabledForForks=false
-isCommentRequiredForPullRequest=true
-isCommentRequiredForInternalRepoPRs=true
-commentOptionInternalRepos=all
-```
-
-Hardened on 2026-07-22:
-
-| Definition IDs | `forks.enabled` | `allowSecrets` | `allowFullAccessToken` | Effective fork builds |
-| --- | --- | --- | --- | --- |
-| `2544`, `2550` | `false` | `false` | `false` | `false` |
-| `2559` | `false` | `false` | `false` | `false` |
-
-Definition `2559` is optional on pull requests; a collaborator with write
-access queues it with:
-
-```text
-/azp run ado-aw candidate compiler smoke
-```
-
-The released orchestrator has no PR trigger at all, so it is scheduled-only and
-belongs in `scheduled_only_definition_ids` in
-[`trigger-policy.json`](trigger-policy.json), alongside each registered lane.
-
-No secret values belong in this file.
-
-## Retired definitions
-
-Superseded by the lane model, and deleted at cutover.
-
-**Delete the ids from [`trigger-policy.json`](trigger-policy.json) first, in
-the same commit that deletes the definitions.** `2545`–`2549` are currently in
-`scheduled_only_definition_ids`, and the audit fetches every listed id with
-`curl --fail-with-body`: a deleted definition returns 404, which fails
-validation, exhausts all three retries, and aborts the run with *"Unable to
-audit scheduled-only definition &lt;id&gt;"*. It fails closed rather than passing
-silently, but it fails **every** smoke run until the file is corrected.
-
-That is the only reason these ids are tracked. Once a definition is gone its
-id means nothing: there is no rollback to re-enable and no trigger left to
-drift. The table below is a record of what was removed, not a live registry.
-
-| Definition IDs | Was | Replaced by |
+| Variable | Definitions | Value |
 | --- | --- | --- |
-| `2545`–`2549` | Release-backed per-case smokes running committed `tests/safe-outputs/*.lock.yml` | Released-mode cases on the lane definitions |
-| `2554`, `2555`, `2556`, `2558`, `2564`, `2565` | Candidate per-case smokes | Candidate-mode cases on the lane definitions |
-| `2547` | Also served as the executor-e2e `queue-build` target | Dedicated `queue-target` definition |
-| `2548` | Weekly janitor | `janitor` released-mode case (now daily; its 30-day prune window is idempotent) |
-| `2557` | Candidate janitor | Retired earlier; not reinstated |
+| `CRATES_IO_FEED` | Candidate, executor E2E | Sparse Cargo index URL of the internal Rust feed |
+| `RUST_TOOLCHAIN_FEED` | Candidate, executor E2E | NuGet v3 index URL of the Rust toolchain feed |
+| `SMOKE_LANE_AGENTIC_DEFINITION_ID` | Both smoke orchestrators | Agentic lane definition ID |
+| `SMOKE_PR_DEFINITION_IDS` | Both smoke orchestrators | Comma-separated ADO-script and executor E2E definition IDs |
+| `SMOKE_NON_PR_DEFINITION_IDS` | Both smoke orchestrators | Comma-separated IDs for every lane, both trigger E2E definitions, the executor queue target, and released smoke |
+| `SMOKE_OUT_OF_SCOPE_PROJECT` | Candidate | Name of a sibling project deliberately outside the smoke workflow's scope |
 
-Only `2545`–`2549` appear in `trigger-policy.json`; the candidate-lane ids were
-never listed. `2551` stays — it is trigger-e2e, not a retired smoke.
+The candidate orchestrator also audits its own comment gate. Update both
+audit lists when registering or removing definitions. No infrastructure
+lane is needed until a case uses it.
 
-The deterministic E2E definitions are unaffected:
+`GITHUB_TOKEN` belongs only on the agentic lane. Set the optional
+issues-only tokens `EXECUTOR_E2E_GITHUB_TOKEN` and `TRIGGER_E2E_GITHUB_TOKEN`
+only on their respective definitions. Use
+[`rotate-ci-secrets.ps1`](../../scripts/rotate-ci-secrets.ps1) to enter
+tokens without echoing them.
 
-| Pipeline | Folder | Definition ID |
-| --- | --- | ---: |
-| ado-script e2e | `\ado-script-e2e` | `2544` |
-| executor e2e | `\executor-e2e` | `2550` |
-| trigger e2e | `\trigger-e2e` | `2551` |
-| trigger e2e victim | `\trigger-e2e` | `2552` |
+## Access and cutover
+
+- Authorize `ado-aw-ci-read` only on the agentic lane. Authorize
+  `ado-aw-ci-write` on the lane, victim, executor and trigger E2E, and smoke
+  orchestrators. Both are workload-identity connections with separate
+  Azure DevOps identities. Limit the write identity's Git access to the
+  mirror and scratch repositories.
+- Grant build permissions only on the ado-aw definitions that need them.
+  The orchestrators need to read audited definitions and queue, inspect,
+  tag, and stop their lane runs. The E2E suites also need to queue and inspect
+  their designated victim or queue target and exercise tags and attachments
+  on their own test builds. The lane build identity needs read access to
+  the candidate orchestrator's build artifacts for pinned candidate runs.
+- The project build identity needs **Feed and Upstream Reader
+  (Collaborator)** on the Rust and test feeds. The read service connection's
+  identity also needs Collaborator on `ado-aw-ci-test-feed` for the
+  workload-identity package smoke. Do not create the intentionally
+  ungranted `ado-aw-ci-test-feed-not-granted`.
+- Disable fork builds, fork secrets, and fork full-access tokens on every
+  credentialed PR definition. Require a maintainer comment before candidate
+  smoke runs on a PR. Do not upload private ADO logs or artifacts to GitHub.
+  Azure Pipelines' own GitHub status integration can still link to a run.
+- Verify the smoke and E2E definitions in the private project before
+  disabling their counterparts in the previous project. Trigger E2E
+  fast-forwards its mirror of GitHub `main`; the victim YAML on that branch
+  must be compatible before the full suite can pass.

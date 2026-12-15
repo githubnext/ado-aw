@@ -67,14 +67,18 @@ steps:
   - ${{ if eq(parameters.compilerSource, 'candidate') }}:
       - script: |
           set -euo pipefail
+          if [[ "$CRATES_IO_FEED" != sparse+https://pkgs.dev.azure.com/*/Cargo/index/ ]]; then
+            echo "Configure CRATES_IO_FEED on the pipeline definition." >&2
+            exit 1
+          fi
           mkdir -p .cargo
           {
-            printf '\n[registries]\ncargo = { index = "%s" }\n\n' "$(EFFECTIVE_CRATES_IO_FEED)"
+            printf '\n[registries]\ncargo = { index = "%s" }\n\n' "$CRATES_IO_FEED"
             printf '[source.crates-io]\nreplace-with = "cargo"\n'
           } >> .cargo/config.toml
-          echo "----- .cargo/config.toml -----"
-          cat .cargo/config.toml
         displayName: Write cargo config for internal crates.io feed
+        env:
+          CRATES_IO_FEED: $(CRATES_IO_FEED)
 
       - task: CargoAuthenticate@0
         inputs:
@@ -84,8 +88,8 @@ steps:
       - task: RustInstaller@1
         inputs:
           rustVersion: ms-stable
-          toolchainFeed: "https://pkgs.dev.azure.com/msazuresphere/AgentPlayground/_packaging/AgentPlaygroundRustTools%40Local/nuget/v3/index.json"
-          cratesIoFeedOverride: "$(EFFECTIVE_CRATES_IO_FEED)"
+          toolchainFeed: "$(RUST_TOOLCHAIN_FEED)"
+          cratesIoFeedOverride: "$(CRATES_IO_FEED)"
         displayName: Install Rust toolchain
 
       - script: |
@@ -239,7 +243,7 @@ steps:
   - task: AzureCLI@2
     displayName: Acquire ADO orchestration token
     inputs:
-      azureSubscription: agent-playground-write
+      azureSubscription: ado-aw-ci-write
       scriptType: bash
       scriptLocation: inlineScript
       addSpnToEnvironment: true
@@ -253,7 +257,6 @@ steps:
   - script: |
       set -euo pipefail
       BASE="$(System.CollectionUri)$(System.TeamProject)/_apis/build/definitions"
-      POLICY="tests/smoke/trigger-policy.json"
       DIAGNOSTICS="$(Build.ArtifactStagingDirectory)/smoke-diagnostics"
       RAW_DIAGNOSTICS="$(Agent.TempDirectory)/smoke-policy"
       SELF_ID="$(System.DefinitionId)"
@@ -270,7 +273,6 @@ steps:
         local metadata
         local raw_headers
         local response_bytes
-        local sample
 
         for attempt in 1 2 3; do
           body="$RAW_DIAGNOSTICS/definition-${id}-attempt-${attempt}.body"
@@ -278,7 +280,6 @@ steps:
           headers="$DIAGNOSTICS/definition-${id}-attempt-${attempt}.headers"
           metadata="$DIAGNOSTICS/definition-${id}-attempt-${attempt}.metadata"
           jq_error="$DIAGNOSTICS/definition-${id}-attempt-${attempt}.jq-error"
-          sample="$DIAGNOSTICS/definition-${id}-attempt-${attempt}.body-sample"
           : > "$body"
           : > "$raw_headers"
           : > "$jq_error"
@@ -290,7 +291,7 @@ steps:
             --max-time 60 \
             --dump-header "$raw_headers" \
             --output "$body" \
-            --write-out 'http_code=%{http_code}\ncontent_type=%{content_type}\nnum_redirects=%{num_redirects}\nurl_effective=%{url_effective}\ntime_total=%{time_total}\n' \
+            --write-out 'http_code=%{http_code}\ncontent_type=%{content_type}\ntime_total=%{time_total}\n' \
             -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
             "$BASE/$id?api-version=7.1")"; then
             :
@@ -318,21 +319,12 @@ steps:
 
           if [ "$curl_exit" -eq 0 ] &&
              jq -e 'type == "object"' "$body" >/dev/null 2>"$jq_error"; then
-            jq '{
-              id,
-              name,
-              revision,
-              triggers,
-              repository: (.repository | {id, name, type, defaultBranch}),
-              variable_names: ((.variables // {}) | keys)
-            }' "$body" > "$DIAGNOSTICS/definition-${id}-snapshot.json"
             rm -f "$jq_error"
             cat "$body"
             rm -f "$body"
             return 0
           fi
 
-          head -c 16384 "$body" > "$sample"
           rm -f "$body"
           {
             echo "ADO definition response validation failed for definition $id (attempt $attempt/3)."
@@ -343,15 +335,7 @@ steps:
               echo "response_headers_end"
             fi
             if [ -s "$jq_error" ]; then
-              echo "jq_error_begin"
-              cat "$jq_error"
-              echo "jq_error_end"
-            fi
-            if [ -s "$sample" ]; then
-              echo "response_sample_begin"
-              head -c 2048 "$sample" | LC_ALL=C tr -c '\11\12\15\40-\176' '?'
-              echo
-              echo "response_sample_end"
+              echo "The definition response was not a JSON object."
             fi
           } >&2
 
@@ -379,18 +363,13 @@ steps:
       # itself into the weaker rule.
       SELF_IS_PR_DEFINITION=${{ eq(parameters.compilerSource, 'candidate') }}
 
-      PR_IDS="$(
-        jq -er '
-          select(.schema == "ado-aw/agentplayground-trigger-policy/1")
-          | .pr_definition_ids[]
-        ' "$POLICY"
-      )"
-      SCHEDULED_ONLY_IDS="$(
-        jq -er '
-          select(.schema == "ado-aw/agentplayground-trigger-policy/1")
-          | .scheduled_only_definition_ids[]
-        ' "$POLICY"
-      )"
+      ID_LIST='^[1-9][0-9]*(,[1-9][0-9]*)*$'
+      if [[ ! "$PR_IDS" =~ $ID_LIST || ! "$SCHEDULED_ONLY_IDS" =~ $ID_LIST ]]; then
+        echo "Configure SMOKE_PR_DEFINITION_IDS and SMOKE_NON_PR_DEFINITION_IDS as comma-separated positive IDs." >&2
+        exit 1
+      fi
+      PR_IDS="${PR_IDS//,/ }"
+      SCHEDULED_ONLY_IDS="${SCHEDULED_ONLY_IDS//,/ }"
       if [ "$SELF_IS_PR_DEFINITION" = "True" ]; then
         PR_IDS="$PR_IDS $SELF_ID"
       else
@@ -416,9 +395,7 @@ steps:
               and .forks.allowFullAccessToken == false
               and .pipelineTriggerSettings.buildsEnabledForForks == false
             )' >/dev/null; then
-          NAME="$(printf '%s' "$JSON" | jq -r '.name // "unknown"')"
-          echo "PR trigger policy drift detected for definition $id ($NAME)." >&2
-          printf '%s' "$JSON" | jq '{id, name, revision, triggers}' >&2
+          echo "PR trigger policy drift detected for definition $id." >&2
           exit 1
         fi
       done
@@ -439,7 +416,6 @@ steps:
             and .commentOptionInternalRepos == "all"
           )' >/dev/null; then
           echo "Candidate compiler PR comment-gate policy drift detected for definition $SELF_ID." >&2
-          printf '%s' "$SELF_JSON" | jq '{id, name, revision, triggers}' >&2
           exit 1
         fi
       fi
@@ -456,15 +432,15 @@ steps:
                 or .triggerType == "pullRequest"
               )]
           | length == 0' >/dev/null; then
-          NAME="$(printf '%s' "$JSON" | jq -r '.name // "unknown"')"
-          echo "Scheduled-only trigger policy drift detected for definition $id ($NAME)." >&2
-          printf '%s' "$JSON" | jq '{id, name, revision, triggers}' >&2
+          echo "Scheduled-only trigger policy drift detected for definition $id." >&2
           exit 1
         fi
       done
-    displayName: Audit AgentPlayground trigger policy
+    displayName: Audit CI trigger policy
     env:
       SYSTEM_ACCESSTOKEN: $(SC_WRITE_TOKEN)
+      PR_IDS: $(SMOKE_PR_DEFINITION_IDS)
+      SCHEDULED_ONLY_IDS: $(SMOKE_NON_PR_DEFINITION_IDS)
 
   - script: |
       set -euo pipefail
@@ -486,6 +462,7 @@ steps:
       SMOKE_ADO_AW_BIN: $(Build.SourcesDirectory)/target/release/ado-aw
       SMOKE_ARTIFACT_NAME: $(EFFECTIVE_SMOKE_ARTIFACT_NAME)
       SMOKE_MIRROR_REPO: $(EFFECTIVE_SMOKE_MIRROR_REPO)
+      SMOKE_OUT_OF_SCOPE_PROJECT: $(SMOKE_OUT_OF_SCOPE_PROJECT)
       # One variable per credential lane, not per case. Adding a smoke case
       # never adds a variable here.
       SMOKE_LANE_AGENTIC_DEFINITION_ID: $(EFFECTIVE_SMOKE_LANE_AGENTIC_DEFINITION_ID)

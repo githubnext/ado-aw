@@ -1,9 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { prepareCaseSource, splitFrontMatter } from "../source.js";
+import { bindSmokeTarget, prepareCaseSource, splitFrontMatter } from "../source.js";
+
+describe("bindSmokeTarget", () => {
+  it("binds YAML names and encodes URL path segments separately", () => {
+    const source = 'org: "__SMOKE_ADO_ORG__"\nproject: "__SMOKE_ADO_PROJECT__"\n/__SMOKE_ADO_PROJECT_PATH__/__SMOKE_OUT_OF_SCOPE_PROJECT__';
+    expect(bindSmokeTarget(source, "https://dev.azure.com/ci-org/", "CI Test", "Sibling Project"))
+      .toBe('org: "ci-org"\nproject: "CI Test"\n/CI%20Test/Sibling%20Project');
+  });
+
+  it("requires a distinct sibling only for cases that reference it", () => {
+    expect(bindSmokeTarget("plain case", "https://dev.azure.com/ci-org/", "CI", undefined))
+      .toBe("plain case");
+    for (const project of [undefined, "$(SMOKE_OUT_OF_SCOPE_PROJECT)", "ci", "a/b"]) {
+      expect(() => bindSmokeTarget("__SMOKE_OUT_OF_SCOPE_PROJECT__", "https://dev.azure.com/ci-org/", "CI", project))
+        .toThrow(/SMOKE_OUT_OF_SCOPE_PROJECT/);
+    }
+  });
+});
 
 const VALUES = {
-  project: "AgentPlayground",
+  project: "Test",
   definitionId: 2560,
   runId: 630001,
   artifact: "ado-aw-candidate",
@@ -36,7 +53,7 @@ describe("prepareCaseSource", () => {
     const { yamlText, body } = splitFrontMatter(out);
     expect(yamlText).toContain("supply-chain:");
     expect(yamlText).toContain("pipeline-artifact:");
-    expect(yamlText).toContain("project: AgentPlayground");
+    expect(yamlText).toContain("project: Test");
     expect(yamlText).toContain("definition-id: 2560");
     expect(yamlText).toContain("run-id: 630001");
     expect(yamlText).toContain("artifact: ado-aw-candidate");
