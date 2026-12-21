@@ -11883,6 +11883,32 @@ fn test_compile_rejects_markdown_without_front_matter() {
 }
 
 #[test]
+fn test_compile_rejects_unterminated_front_matter() {
+    let (success, _, stderr) = compile_inline_source(
+        "unterminated-front-matter",
+        "---\nname: \"A\"\ndescription: \"d\"\n\n## A\n\nNo closing delimiter.\n",
+    );
+    assert!(!success, "compiler must reject unterminated front matter");
+    assert!(
+        stderr.contains("Could not find closing ---"),
+        "unexpected stderr: {stderr}"
+    );
+}
+
+#[test]
+fn test_compile_rejects_unknown_front_matter_field() {
+    let (success, _, stderr) = compile_inline_source(
+        "unknown-front-matter-field",
+        "---\nname: \"A\"\ndescription: \"d\"\nbogus-field: 1\n---\n\n## A\n\nDo it.\n",
+    );
+    assert!(!success, "compiler must reject unknown front matter fields");
+    assert!(
+        stderr.contains("unknown field `bogus-field`"),
+        "unexpected stderr: {stderr}"
+    );
+}
+
+#[test]
 fn test_assign_work_item_rejects_non_positive_target_id() {
     let (success, _, stderr) = compile_inline_source(
         "assign-work-item-zero-target",
